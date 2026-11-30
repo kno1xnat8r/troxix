@@ -1,1 +1,141 @@
-# troxix
+# Videopoker – Jacks or Better
+
+Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
+Reines HTML, CSS und JavaScript, ohne Frameworks, ohne Build-Schritt, ohne externe Ressourcen.
+Nach der Installation läuft das Spiel komplett offline. Drei umschaltbare Designs:
+**Synthwave**, **C64** und **Underground**.
+
+## Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Startseite und Oberfläche |
+| `css/style.css` | Layout und die drei Designs (CSS-Variablen) |
+| `js/poker.js` | Deck, Mischen (Fisher-Yates + `crypto.getRandomValues`), Handauswertung, Paytable |
+| `js/game.js` | Spielablauf und Zustand (ohne DOM, testbar) |
+| `js/app.js` | Darstellung, Eingaben, Speichern in `localStorage`, Service-Worker-Registrierung |
+| `sw.js` | Service Worker (Cache-First, Versionsnummer im Cache-Namen) |
+| `manifest.json` | Web-App-Manifest |
+| `icons/` | App-Icons 192×192 und 512×512 (aus `tools/icon-source.webp`, umgewandelt mit `tools/convert-icon.ps1`) |
+| `tests/` | Tests für Handauswertung und Spielablauf |
+| `tools/` | Hilfsskripte: lokaler Server, Icon-Generator |
+
+## Auf GitHub Pages bringen (nur im Browser, ohne Git)
+
+Eine Installation von Git oder Node ist nicht nötig, alles geht über die GitHub-Webseite.
+
+1. Bei github.com anmelden (kostenloses Konto genügt).
+2. Oben rechts **+ → New repository**. Name z. B. `videopoker`, Sichtbarkeit **Public**
+   (GitHub Pages ist im kostenlosen Konto nur für öffentliche Repositories verfügbar),
+   Haken bei „Add a README file“ setzen, **Create repository**.
+3. Im neuen Repository **Add file → Upload files**. Den **Inhalt** des Projektordners
+   (also `index.html`, `manifest.json`, `sw.js`, `README.md` und die Ordner `css`, `js`, `icons`)
+   in das Fenster ziehen. `index.html` muss danach direkt im Hauptordner liegen, nicht in einem Unterordner.
+   `tests` und `tools` sind für das Spiel nicht nötig, schaden aber auch nicht.
+4. Unten **Commit changes** klicken.
+5. **Settings → Pages**: unter „Build and deployment → Source“ **Deploy from a branch** wählen,
+   Branch `main` und Ordner `/ (root)`, **Save**.
+6. Nach ein bis zwei Minuten ist die App erreichbar unter
+   `https://<benutzername>.github.io/videopoker/`. Die Adresse steht auch oben auf der Pages-Seite.
+
+Alle Pfade sind relativ (`start_url` und `scope` sind `./`), deshalb funktioniert die App in diesem Unterpfad.
+
+**Privatsphäre:** Das Repository ist öffentlich, d. h. wer die Adresse kennt, kann das Spiel öffnen
+und den Code sehen. Persönliche Daten enthält es nicht. Spielstände liegen nur auf deinem Handy.
+Suchmaschinen werden per `noindex` gebeten, die Seite nicht aufzunehmen.
+
+## Installation auf Android (Chrome)
+
+1. Die GitHub-Pages-Adresse in Chrome öffnen.
+2. Einmal kurz warten, bis die Seite vollständig geladen ist (dabei werden alle Dateien für den Offline-Betrieb gespeichert).
+3. Menü **⋮ → „App installieren“** (bei manchen Versionen „Zum Startbildschirm hinzufügen“).
+4. Die App startet danach vom Startbildschirm im Vollbild und funktioniert ohne Internet.
+
+Im Menü der App steht die installierte Version, z. B. „Version: v1 · offline bereit“.
+
+## Updates ausliefern
+
+Der Service Worker liefert alle Dateien aus dem Cache. Damit Änderungen auf dem Handy ankommen:
+
+1. In `sw.js` die Versionsnummer erhöhen, z. B. `var VERSION = 'v1';` → `var VERSION = 'v2';`
+   Das geht direkt auf GitHub: `sw.js` öffnen, Stift-Symbol (Edit), Zahl ändern, **Commit changes**.
+2. Geänderte Dateien über **Add file → Upload files** erneut hochladen (gleichnamige Dateien werden ersetzt).
+3. Beim nächsten Start der App mit Internetverbindung lädt Chrome den neuen Service Worker,
+   speichert alle Dateien neu und löscht den alten Cache. Die App lädt sich dabei einmal neu,
+   der Spielstand bleibt erhalten. Notfalls die App einmal ganz schließen und neu öffnen.
+
+Ohne Erhöhung der Versionsnummer bleiben die alten Dateien im Cache.
+Neue Dateien müssen zusätzlich in die Liste `ASSETS` in `sw.js`.
+
+## Spielregeln
+
+Beim ersten Start erklärt eine kurze **Anleitung** in 7 Schritten das Spiel (Einsatz, Deal, Hold, Draw, Gewinn, Tipps)
+mit Beispielkarten. Sie lässt sich überspringen und jederzeit über **Menü → Anleitung** wieder aufrufen.
+
+- 52 Karten, vor jeder Runde neu gemischt.
+- **Bet One** erhöht den Einsatz um 1 (1 bis 5 Credits), **Max Bet** setzt 5 Credits und teilt sofort aus.
+- **Deal** teilt 5 Karten aus. Karten antippen setzt bzw. löst **Hold**.
+- **Draw** ersetzt alle nicht gehaltenen Karten, danach Auswertung und Auszahlung.
+
+| Kombination | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| Royal Flush | 250 | 500 | 750 | 1000 | 4000 |
+| Straight Flush | 50 | 100 | 150 | 200 | 250 |
+| Four of a Kind | 25 | 50 | 75 | 100 | 125 |
+| Full House | 9 | 18 | 27 | 36 | 45 |
+| Flush | 6 | 12 | 18 | 24 | 30 |
+| Straight | 4 | 8 | 12 | 16 | 20 |
+| Three of a Kind | 3 | 6 | 9 | 12 | 15 |
+| Two Pair | 2 | 4 | 6 | 8 | 10 |
+| Jacks or Better | 1 | 2 | 3 | 4 | 5 |
+
+Das Ass zählt bei Straights hoch und niedrig (A-2-3-4-5 gilt, D-K-A-2-3 nicht).
+
+Der Button **Paytable** öffnet jederzeit (auch mitten in einer Hand) die Übersicht aller Kombinationen:
+Auszahlung für 1–5 Credits, kurze Erklärung und eine Beispielhand als Karten. Die Karten, die die Kombination
+bilden, sind umrandet, die übrigen abgeblendet.
+
+Start mit 100 Credits. Credits, Highscore, Design und eine laufende Hand werden nach jeder Aktion gespeichert.
+Bei 0 Credits erscheint „Neues Spiel“ (wieder 100 Credits, der Highscore bleibt).
+
+## Tests
+
+Im Browser: lokalen Server starten (siehe unten) und `http://localhost:8080/tests/` öffnen.
+Nach dem Hochladen gehen sie auch online unter `https://<benutzername>.github.io/videopoker/tests/`.
+Wer Node installiert hat, kann sie auch mit `node tests/tests.js` ausführen.
+
+Getestet werden alle Kombinationen und Grenzfälle (A-2-3-4-5, Royal Flush gegen Straight Flush,
+Paar Zehnen gegen Paar Buben, D-K-A-2-3), die Auszahlungen inklusive 4000 für den Royal Flush bei 5 Credits,
+das Mischen sowie der Spielablauf und das Speichern und Laden einer laufenden Hand.
+
+## Lokal testen (Windows)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\serve.ps1
+```
+
+Danach `http://localhost:8080/` öffnen. Ein anderes Bild (PNG, JPG oder WebP, am besten quadratisch) als Icon übernehmen:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\convert-icon.ps1 tools\icon-source.webp
+```
+
+(`tools/make-icons.ps1` erzeugt das frühere, selbst gezeichnete Pixel-Icon und überschreibt dabei die Icons.)
+
+Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Versionserhöhung oder nach
+„Website-Daten löschen“ bzw. in den Chrome-Entwicklertools unter Application → Service Workers → „Update on reload“.
+
+## Annahmen
+
+- **Bet One** zählt 1 → 2 → … → 5 und springt danach wieder auf 1. Mehr Credits als vorhanden lassen sich nicht setzen.
+- **Max Bet** setzt 5 Credits (bzw. alle restlichen Credits, wenn weniger als 5 übrig sind) und teilt sofort aus, wie an echten Automaten.
+- Der Einsatz wird beim **Deal** abgezogen. Wird die App mitten in einer Hand geschlossen, geht es mit denselben Karten, Holds und demselben Restdeck weiter. Die nachgezogenen Karten stehen also schon beim Deal fest, ein Neuladen ändert nichts am Ergebnis.
+- „Neues Spiel“ im Menü mitten in einer Hand verwirft die laufende Hand samt Einsatz.
+- Der Highscore ist der höchste je erreichte Credit-Stand. Ein Neustart beginnt mit 100, der Highscore ist also mindestens 100.
+- Kartenwerte auf Deutsch: B = Bube, D = Dame, K = König, A = Ass.
+- Im Design **Underground** gibt es nur eine Akzentfarbe (Signalrot). Herz und Karo werden dort deshalb als hohle Symbole (♡ ♢) in Schwarz gezeichnet statt in Rot.
+- Die Paytable steht dauerhaft kompakt auf dem Spielbildschirm (aktueller Einsatz als Spalte hervorgehoben, Gewinnzeile markiert). Der Button „Paytable“ blendet zusätzlich die Übersicht mit Erklärungen ein. Diese Übersicht darf auf kleinen Bildschirmen scrollen, der Spielbildschirm selbst nicht.
+- Das Icon ist ein vorgegebenes Bild (`tools/icon-source.webp`), skaliert auf 192 und 512 Pixel. Es ist auch als „maskable“ eingetragen: Android schneidet es dann je nach Launcher rund oder abgerundet zu, der äußere Neonrahmen und der Rand der Chips können dabei wegfallen, die Asse bleiben sichtbar.
+- Kehrt die App mit einer neuen Service-Worker-Version zurück, lädt sie sich einmal automatisch neu. Das ist unkritisch, weil der Spielstand vorher gespeichert ist.
+- Die Anleitung erscheint nur beim allerersten Start (gemerkt unter eigenem Schlüssel in `localStorage`). „Neues Spiel“ zeigt sie nicht erneut. Die Strategie-Tipps sind bewusst einfache Faustregeln, keine vollständige optimale Strategie.
+- Das Querformat ist über das Manifest gesperrt (`orientation: portrait`). Im Browser-Tab (nicht installiert) lässt sich das nicht erzwingen.
