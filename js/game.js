@@ -14,8 +14,32 @@
   'use strict';
 
   var START_CREDITS = 100;
-  // Erlaubte Designs. Unbekannte (z. B. das entfernte 'c64') werden beim Laden zu 'synthwave'.
-  var THEMES = ['synthwave', 'underground'];
+  // Erlaubte Designs. 'underground' wurde durch 'seasons' ersetzt und wird beim Laden umgestellt,
+  // alle anderen unbekannten Designs (z. B. das entfernte 'c64') werden zu 'synthwave'.
+  var THEMES = ['synthwave', 'seasons'];
+  var RENAMED = { underground: 'seasons' };
+
+  function normalizeTheme(theme) {
+    if (Object.prototype.hasOwnProperty.call(RENAMED, theme)) theme = RENAMED[theme];
+    return THEMES.indexOf(theme) >= 0 ? theme : 'synthwave';
+  }
+
+  /**
+   * Jahreszeit für das Design „8-bit Seasons“ nach lokalem Datum (Systemzeit des Geräts).
+   * Alle Grenzen inklusive, ganzer Tag:
+   *   Winter 27.12.–14.03. · Frühling 15.03.–31.05. · Sommer 01.06.–31.08. · Herbst 01.09.–30.11.
+   *   Halloween 15.10.–31.10. (statt Herbst) · Weihnachten 01.12.–26.12.
+   */
+  var SEASONS = ['weihnachten', 'winter', 'fruehling', 'sommer', 'herbst', 'halloween'];
+  function seasonFor(date) {
+    var md = (date.getMonth() + 1) * 100 + date.getDate(); // z. B. 15. März → 315
+    if (md >= 1015 && md <= 1031) return 'halloween';
+    if (md >= 1201 && md <= 1226) return 'weihnachten';
+    if (md >= 1227 || md <= 314) return 'winter';
+    if (md <= 531) return 'fruehling';
+    if (md <= 831) return 'sommer';
+    return 'herbst';
+  }
   var PHASES = ['idle', 'dealt', 'result'];
 
   function clone(s) { return JSON.parse(JSON.stringify(s)); }
@@ -31,7 +55,7 @@
       holds: [false, false, false, false, false],
       deck: [],           // restliche Karten der laufenden Runde
       result: null,       // { key, win } nach dem Draw
-      theme: THEMES.indexOf(theme) >= 0 ? theme : 'synthwave'
+      theme: normalizeTheme(theme)
     };
   }
 
@@ -146,7 +170,7 @@
       s.highscore = Math.max(s.highscore, s.credits);
       if (s.result && (typeof s.result !== 'object' || typeof s.result.key !== 'string' || !isInt(s.result.win, 0))) s.result = null;
       if (s.phase !== 'result') s.result = null;
-      if (THEMES.indexOf(s.theme) < 0) s.theme = 'synthwave';
+      s.theme = normalizeTheme(s.theme);
       return s;
     } catch (e) {
       return fresh;
@@ -156,6 +180,8 @@
   return {
     START_CREDITS: START_CREDITS,
     THEMES: THEMES,
+    SEASONS: SEASONS,
+    seasonFor: seasonFor,
     newState: newState,
     canChangeBet: canChangeBet,
     canDeal: canDeal,

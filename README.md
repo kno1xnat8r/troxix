@@ -3,7 +3,7 @@
 Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
 Reines HTML, CSS und JavaScript, ohne Frameworks, ohne Build-Schritt, ohne externe Ressourcen.
 Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Designs:
-**Synthwave** und **Underground**.
+**Synthwave** und **8-bit Seasons** (Hintergrund wechselt mit der Jahreszeit).
 
 ## Dateien
 
@@ -66,6 +66,22 @@ Der Service Worker liefert alle Dateien aus dem Cache. Damit Änderungen auf dem
 
 Ohne Erhöhung der Versionsnummer bleiben die alten Dateien im Cache.
 Neue Dateien müssen zusätzlich in die Liste `ASSETS` in `sw.js`.
+
+## Design „8-bit Seasons“
+
+Pixel-Look mit wechselndem Hintergrund. Maßgeblich ist das **lokale Datum des Handys** (Systemzeit),
+geprüft beim Start und jedes Mal, wenn die App wieder in den Vordergrund kommt. Alle Grenzen gelten für den ganzen Tag:
+
+| Jahreszeit | Zeitraum | Bild |
+|---|---|---|
+| Winter | 27.12. – 14.03. | `img/seasons/winter.png` |
+| Frühling | 15.03. – 31.05. | `img/seasons/fruehling.png` |
+| Sommer | 01.06. – 31.08. | `img/seasons/sommer.png` |
+| Herbst | 01.09. – 30.11. (ohne Halloween) | `img/seasons/herbst.png` |
+| Halloween | 15.10. – 31.10. | `img/seasons/halloween.png` |
+| Weihnachten | 01.12. – 26.12. | `img/seasons/weihnachten.png` |
+
+Der 29.02. gehört zum Winter. Solange ein Bild fehlt, zeigt die App eine einfarbige Fläche je Jahreszeit.
 
 ## Spielregeln
 
@@ -132,9 +148,8 @@ Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Version
 - Der Einsatz wird beim **Deal** abgezogen. Wird die App mitten in einer Hand geschlossen, geht es mit denselben Karten, Holds und demselben Restdeck weiter. Die nachgezogenen Karten stehen also schon beim Deal fest, ein Neuladen ändert nichts am Ergebnis.
 - „Neues Spiel“ im Menü mitten in einer Hand verwirft die laufende Hand samt Einsatz.
 - Der Highscore ist der höchste je erreichte Credit-Stand. Ein Neustart beginnt mit 100, der Highscore ist also mindestens 100.
-- Das frühere Design **C64** wurde entfernt. Wer es gespeichert hatte, bekommt beim nächsten Start automatisch **Synthwave** (Spielstand und laufende Hand bleiben erhalten).
+- Die früheren Designs **C64** und **Underground** wurden entfernt. Wer Underground gespeichert hatte, bekommt beim nächsten Start **8-bit Seasons**, wer C64 hatte, **Synthwave** (Spielstand und laufende Hand bleiben erhalten). Bisher hieß es: Wer C64 Wer es gespeichert hatte, bekommt beim nächsten Start automatisch **Synthwave** (Spielstand und laufende Hand bleiben erhalten).
 - Kartenwerte auf Deutsch: B = Bube, D = Dame, K = König, A = Ass.
-- Im Design **Underground** gibt es nur eine Akzentfarbe (Signalrot). Herz und Karo werden dort deshalb als hohle Symbole (♡ ♢) in Schwarz gezeichnet statt in Rot.
 - Die Paytable steht dauerhaft kompakt auf dem Spielbildschirm (aktueller Einsatz als Spalte hervorgehoben, Gewinnzeile markiert). Der Button „Paytable“ blendet zusätzlich die Übersicht mit Erklärungen ein. Diese Übersicht darf auf kleinen Bildschirmen scrollen, der Spielbildschirm selbst nicht.
 - Das Icon ist ein vorgegebenes Bild (`tools/icon-source.webp`), skaliert auf 192 und 512 Pixel. Es ist auch als „maskable“ eingetragen: Android schneidet es dann je nach Launcher rund oder abgerundet zu, der äußere Neonrahmen und der Rand der Chips können dabei wegfallen, die Asse bleiben sichtbar.
 - Kehrt die App mit einer neuen Service-Worker-Version zurück, lädt sie sich einmal automatisch neu. Das ist unkritisch, weil der Spielstand vorher gespeichert ist.

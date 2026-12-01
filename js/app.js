@@ -8,7 +8,8 @@
   var Game = window.VPGame;
   var STORAGE_KEY = 'videopoker.state';
 
-  var THEME_COLORS = { synthwave: '#140a2e', underground: '#0b0b0b' };
+  var THEME_COLORS = { synthwave: '#140a2e', seasons: '#1a1c2c' };
+  var SEASON_NAMES = { weihnachten: 'WEIHNACHTEN', winter: 'WINTER', fruehling: 'FRÜHLING', sommer: 'SOMMER', herbst: 'HERBST', halloween: 'HALLOWEEN' };
 
   // Texte je Design. Fachbegriffe bleiben Englisch.
   var TEXT = {
@@ -21,21 +22,20 @@
       broke: 'Keine Credits mehr.',
       brokeHead: 'Game Over'
     },
-    underground: {
-      title: 'VIDEOPOKER // KELLER',
-      idle: function (bet) { return 'EINTRITT: ' + bet + (bet === 1 ? ' CREDIT' : ' CREDITS'); },
-      dealt: 'WER BLEIBT? DANN DRAW.',
-      win: function (name, w) { return 'DRIN. ' + name + ' +' + w; },
-      lose: 'HEUTE NICHT.',
-      broke: 'KEIN CREDIT, KEIN EINLASS.',
-      brokeHead: 'FEIERABEND'
+    seasons: {
+      title: 'VIDEOPOKER',
+      idle: function () { return 'BET WÄHLEN, DANN DEAL'; },
+      dealt: 'KARTEN ANTIPPEN = HOLD, DANN DRAW',
+      win: function (name, w) { return name + '! +' + w + ' CREDITS'; },
+      lose: 'KEIN GEWINN. NOCHMAL?',
+      broke: 'KEINE CREDITS MEHR.',
+      brokeHead: 'GAME OVER'
     }
   };
 
   var SUIT_SYMBOLS = {
     // ︎ erzwingt Textdarstellung (sonst zeigt Android teils Emoji)
-    standard: { S: '♠︎', H: '♥︎', D: '♦︎', C: '♣︎' },
-    underground: { S: '♠︎', H: '♡︎', D: '♢︎', C: '♣︎' }
+    standard: { S: '♠︎', H: '♥︎', D: '♦︎', C: '♣︎' }
   };
 
   // ---------- Speichern ----------
@@ -172,7 +172,13 @@
     if (root.dataset.theme !== theme) root.dataset.theme = theme;
     if (el.themeMeta) el.themeMeta.setAttribute('content', THEME_COLORS[theme]);
 
-    el.title.textContent = t.title;
+    // 8-bit Seasons: Hintergrund nach lokalem Datum des Geräts
+    var season = theme === 'seasons' ? Game.seasonFor(new Date()) : '';
+    if ((root.dataset.season || '') !== season) {
+      if (season) root.dataset.season = season; else delete root.dataset.season;
+    }
+
+    el.title.textContent = season ? t.title + ' · ' + SEASON_NAMES[season] : t.title;
     el.highscore.textContent = state.highscore;
     el.credits.textContent = state.credits;
     el.bet.textContent = state.bet;
@@ -192,7 +198,7 @@
     for (var c = 1; c <= 5; c++) head.cells[c].classList.toggle('cur', c === state.bet);
 
     // Karten
-    var symbols = theme === 'underground' ? SUIT_SYMBOLS.underground : SUIT_SYMBOLS.standard;
+    var symbols = SUIT_SYMBOLS.standard;
     var dealt = state.phase === 'dealt';
     slots.forEach(function (s, idx) {
       var c = state.hand[idx];
@@ -318,6 +324,11 @@
     lastTouch = now;
   }, { passive: false });
 
+  // App kommt zurück in den Vordergrund (evtl. an einem neuen Tag): Jahreszeit neu prüfen
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) render();
+  });
+
   // Andere Tabs/Fenster: Stand übernehmen
   window.addEventListener('storage', function (e) {
     if (e.key === STORAGE_KEY) { state = load(); render(); }
@@ -335,7 +346,7 @@
 
   // Mini-Karten für die Anleitung. spec: "BS BH 4D", held/new: Indizes
   function miniCards(spec, held, fresh, hit) {
-    var symbols = state.theme === 'underground' ? SUIT_SYMBOLS.underground : SUIT_SYMBOLS.standard;
+    var symbols = SUIT_SYMBOLS.standard;
     return '<div class="mini-cards">' + spec.split(' ').map(function (t, i) {
       var s = t.slice(-1);
       var cls = 'mini' + ((s === 'H' || s === 'D') ? ' red' : '') +

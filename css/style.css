@@ -48,49 +48,52 @@
   --spacing: .02em;
 }
 
-/* ---------- Design 2: Underground ---------- */
-[data-theme="underground"] {
+/* ---------- Design 2: 8-bit Seasons ----------
+   Pixel-Look: harte Kanten, Stufenschatten, begrenzte Palette.
+   Der Hintergrund wechselt nach Jahreszeit (data-season, gesetzt in app.js).
+   Alle Flächen über dem Bild sind deckend, damit Karten und Zahlen lesbar bleiben. */
+[data-theme="seasons"] {
   --font: ui-monospace, "Cascadia Mono", "Roboto Mono", "Droid Sans Mono", "Courier New", monospace;
-  --weight: 900;
-  --frame: #0b0b0b;
+  --weight: 700;
+  --frame: #1a1c2c;
   --frame-w: 0px;
-  --bg: #141414;
-  --fg: #d6d6d6;
-  --muted: #8c8c8c;
-  --accent: #ff1a1a;
-  --accent2: #d6d6d6;
+  --bg: #1a1c2c;
+  --fg: #f4f4f4;
+  --muted: #94b0c2;
+  --accent: #ffcd75;
+  --accent2: #73eff7;
   --radius: 0;
   --bw: 3px;
   --text-shadow: 2px 2px 0 #000;
-  --title-color: #d6d6d6;
-  --panel-bg: #1b1b1b;
-  --panel-border: #d6d6d6;
-  --scrim: rgba(0, 0, 0, .85);
-  --card-bg: #cfcfcf;
-  --card-fg: #0b0b0b;
-  --card-red: #0b0b0b;
-  --card-border: #0b0b0b;
-  --card-shadow: 4px 4px 0 #000;
-  --back1: #2c2c2c;
-  --back2: #1a1a1a;
-  --hold-bg: #ff1a1a;
-  --hold-fg: #000000;
-  --hold-shadow: 4px 4px 0 #000;
-  --win-bg: #ff1a1a;
-  --win-fg: #000000;
-  --col-bg: #2c2c2c;
-  --col-fg: #ff1a1a;
-  --btn-bg: #1c1c1c;
-  --btn-fg: #d6d6d6;
-  --btn-border: #d6d6d6;
-  --btn-shadow: 4px 4px 0 #000;
-  --pri-bg: #ff1a1a;
-  --pri-fg: #000000;
-  --pri-border: #000000;
-  --pri-shadow: 4px 4px 0 #000;
-  --bet-fg: #ff1a1a;
+  --title-color: #ffcd75;
+  --panel-bg: #1a1c2c;
+  --panel-border: #f4f4f4;
+  --scrim: rgba(10, 10, 20, .85);
+  --card-bg: #f4f4f4;
+  --card-fg: #1a1c2c;
+  --card-red: #b13e53;
+  --card-border: #1a1c2c;
+  --card-shadow: 3px 3px 0 #000;
+  --back1: #3b5dc9;
+  --back2: #29366f;
+  --hold-bg: #ffcd75;
+  --hold-fg: #1a1c2c;
+  --hold-shadow: 3px 3px 0 #000;
+  --win-bg: #38b764;
+  --win-fg: #1a1c2c;
+  --col-bg: #333c57;
+  --col-fg: #ffcd75;
+  --btn-bg: #333c57;
+  --btn-fg: #f4f4f4;
+  --btn-border: #f4f4f4;
+  --btn-shadow: 3px 3px 0 #000;
+  --pri-bg: #ef7d57;
+  --pri-fg: #1a1c2c;
+  --pri-border: #f4f4f4;
+  --pri-shadow: 3px 3px 0 #000;
+  --bet-fg: #ffcd75;
   --transform: uppercase;
-  --spacing: .12em;
+  --spacing: .06em;
 }
 
 /* ---------- Grundlayout ---------- */
@@ -490,29 +493,48 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   opacity: .55;
 }
 
-/* Underground: Betonstruktur aus harten Punkten und Schalungsfugen, kein Verlauf sichtbar */
-[data-theme="underground"] body {
-  background-color: #151515;
-  background-image:
-    repeating-linear-gradient(0deg, transparent 0 158px, #0a0a0a 158px 161px),
-    repeating-linear-gradient(90deg, transparent 0 238px, #0d0d0d 238px 240px),
-    radial-gradient(circle, #232323 1px, transparent 1.6px),
-    radial-gradient(circle, #0c0c0c 1px, transparent 1.6px),
-    radial-gradient(circle, #1d1d1d 2px, transparent 2.6px);
-  background-size: auto, auto, 7px 7px, 11px 13px, 37px 29px;
-  background-position: 0 0, 0 0, 0 0, 3px 5px, 11px 7px;
+/* 8-bit Seasons: Hintergrund je Jahreszeit.
+   Ohne Bild bleibt die Grundfarbe stehen (ein fehlendes Bild bricht nichts).
+   Bilder: img/seasons/<jahreszeit>.png, Pixel-Art bleibt beim Hochskalieren scharf. */
+[data-theme="seasons"] body { background: none; }
+[data-theme="seasons"] .bg { display: block; background: var(--bg); }
+[data-theme="seasons"] .sun,
+[data-theme="seasons"] .grid { display: none; }
+[data-theme="seasons"] .season {
+  position: absolute;
+  inset: 0;
+  background-color: var(--season-bg, #1a1c2c);
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
-[data-theme="underground"] .title {
-  border: 3px solid var(--fg);
+[data-season="weihnachten"] { --season-bg: #29366f; }
+[data-season="winter"]      { --season-bg: #41a6f6; }
+[data-season="fruehling"]   { --season-bg: #38b764; }
+[data-season="sommer"]      { --season-bg: #3b5dc9; }
+[data-season="herbst"]      { --season-bg: #a7470f; }
+[data-season="halloween"]   { --season-bg: #2b1a3a; }
+[data-theme="seasons"] .paytable,
+[data-theme="seasons"] .stat { box-shadow: 3px 3px 0 #000; }
+[data-theme="seasons"] .card.back {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 6px, var(--back2) 6px 8px),
+    repeating-linear-gradient(90deg, var(--back1) 0 6px, var(--back2) 6px 8px);
+}
+[data-theme="seasons"] .message {
+  background: var(--panel-bg);
+  border: var(--bw) solid var(--panel-border);
+  box-shadow: 3px 3px 0 #000;
+}
+[data-theme="seasons"] .top {
+  align-items: center;
   padding: 0 6px;
-  font-size: 14px;
+  background: var(--panel-bg);
+  border: var(--bw) solid var(--panel-border);
+  box-shadow: 3px 3px 0 #000;
 }
-[data-theme="underground"] .paytable,
-[data-theme="underground"] .stat { box-shadow: 4px 4px 0 #000; }
-[data-theme="underground"] .card.back {
-  background: repeating-linear-gradient(0deg, var(--back1) 0 4px, var(--back2) 4px 8px);
-}
-[data-theme="underground"] .message.lose { color: var(--fg); }
 
 /* ---------- Kleine Höhen (z. B. 360×640 mit Leisten) ---------- */
 @media (max-height: 620px) {
