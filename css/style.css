@@ -332,6 +332,48 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   box-shadow: var(--pri-shadow);
 }
 
+/* ---------- Casino Hold'em ---------- */
+.app[hidden] { display: none; }
+.h-paytable td:first-child { width: 58%; }
+.h-paytable tr.h-note td { text-align: center; color: var(--muted); font-size: .9em; }
+.h-table {
+  flex: 1 1 auto;
+  min-height: 150px;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+/* Kartenbreite: 5 Karten nebeneinander, 2 Reihen (je mit Beschriftung) übereinander */
+.h-row {
+  --cw: min(calc((100cqw - 24px) / 5), calc((100cqh - 48px) * 5 / 14));
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.h-hands { justify-content: space-between; }
+.h-seat { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.h-lbl {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  white-space: nowrap;
+  max-width: calc(var(--cw) * 2 + 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.h-cards { display: flex; gap: 6px; }
+.h-cards .card { width: var(--cw); cursor: default; }
+.h-cards .card.hit { outline: 3px solid var(--accent); outline-offset: 1px; }
+.h-cards .card.kicker { opacity: .5; }
+.h-decide { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6px; }
+.h-decide[hidden] { display: none; }
+.btn.primary.h-fold { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-border); box-shadow: var(--btn-shadow); }
+.btn.primary[hidden] { display: none; }
+.rules { display: flex; flex-direction: column; gap: 6px; padding-left: 1.1em; font-size: 13px; line-height: 1.4; letter-spacing: .02em; text-transform: none; }
+.rules em { font-style: normal; color: var(--accent); }
+
 /* ---------- Overlays ---------- */
 .overlay {
   position: fixed;
@@ -586,6 +628,10 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
 [data-theme="seasons"] .paytable tr.win td { text-shadow: none; }
 [data-theme="seasons"] .btn:disabled { opacity: .5; }
 /* Aktives Design im Menü: deckend in der Signalfarbe */
+/* Hold'em: Beschriftungen über dem Bild lesbar, Fold halbtransparent wie die übrigen Buttons */
+[data-theme="seasons"] .h-lbl { padding: 0 6px; background: var(--ui); color: var(--s-line); text-shadow: var(--outline); }
+[data-theme="seasons"] .btn.primary.h-fold { background: var(--ui); color: var(--s-line); border-color: var(--s-line); }
+[data-theme="seasons"] .h-paytable tr.h-note td { color: var(--s-line); }
 [data-theme="seasons"] .theme-btn.active { background: var(--s-pri); color: var(--s-pri-fg); border-color: var(--s-pri); text-shadow: none; }
 [data-theme="seasons"] .top {
   align-items: center;

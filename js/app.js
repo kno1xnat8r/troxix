@@ -6,7 +6,11 @@
 
   var Poker = window.VPPoker;
   var Game = window.VPGame;
+  var Holdem = window.VPHoldem;
   var STORAGE_KEY = 'videopoker.state';
+  var HOLDEM_KEY = 'videopoker.holdem';   // eigener Spielstand für Casino Hold'em
+  var MODE_KEY = 'videopoker.mode';       // 'videopoker' | 'holdem'
+  var HOLDEM_SEEN_KEY = 'videopoker.holdemSeen';
 
   var THEME_COLORS = { synthwave: '#140a2e', seasons: '#1a1c2c' };
   var SEASON_NAMES = { weihnachten: 'WEIHNACHTEN', winter: 'WINTER', ostern: 'OSTERN', fruehling: 'FRÜHLING', sommer: 'SOMMER', herbst: 'HERBST', halloween: 'HALLOWEEN' };
@@ -59,6 +63,23 @@
   }
 
   var state = load();
+
+  function loadHoldem() {
+    var data = null;
+    try {
+      var raw = window.localStorage.getItem(HOLDEM_KEY);
+      if (raw) data = JSON.parse(raw);
+    } catch (e) { data = null; }
+    return Holdem.restore(data);
+  }
+  function saveHoldem() {
+    try { window.localStorage.setItem(HOLDEM_KEY, JSON.stringify(hstate)); } catch (e) { /* egal */ }
+  }
+  function loadMode() {
+    try { return window.localStorage.getItem(MODE_KEY) === 'holdem' ? 'holdem' : 'videopoker'; } catch (e) { return 'videopoker'; }
+  }
+  var hstate = loadHoldem();
+  var mode = loadMode();
 
   // ---------- DOM ----------
   var $ = function (id) { return document.getElementById(id); };
@@ -179,6 +200,10 @@
     }
 
     el.title.textContent = season ? t.title + ' · ' + SEASON_NAMES[season] : t.title;
+    var holdem = mode === 'holdem';
+    $('app').hidden = holdem;
+    $('app-holdem').hidden = !holdem;
+    renderHoldem(season);
     el.highscore.textContent = state.highscore;
     el.credits.textContent = state.credits;
     el.bet.textContent = state.bet;
@@ -246,11 +271,17 @@
       b.setAttribute('aria-pressed', b.dataset.themeSet === theme ? 'true' : 'false');
     });
 
-    // Game Over
-    var broke = Game.isBroke(state);
+    // Spielart-Auswahl im Menü
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mode-set]'), function (b) {
+      b.classList.toggle('active', b.dataset.modeSet === mode);
+      b.setAttribute('aria-pressed', b.dataset.modeSet === mode ? 'true' : 'false');
+    });
+
+    // Game Over (für die gerade gewählte Spielart)
+    var broke = holdem ? Holdem.isBroke(hstate) : Game.isBroke(state);
     el.brokeHead.textContent = t.brokeHead;
-    el.brokeText.textContent = t.broke;
-    el.brokeHi.textContent = state.highscore;
+    el.brokeText.textContent = holdem ? 'Weniger als 3 Credits: Ante und Call gehen sich nicht mehr aus.' : t.broke;
+    el.brokeHi.textContent = holdem ? hstate.highscore : state.highscore;
     if (broke && el.ovBroke.hidden) el.ovBroke.hidden = false;
     if (!broke && !el.ovBroke.hidden) el.ovBroke.hidden = true;
   }
@@ -290,12 +321,24 @@
     closeOverlay(el.ovMenu);
     openOverlay(el.ovConfirm);
   });
+  function restartCurrent() {
+    if (mode === 'holdem') updateHoldem(Holdem.restart(hstate));
+    else update(Game.restart(state));
+  }
   $('btn-confirm-yes').addEventListener('click', function () {
     closeOverlay(el.ovConfirm);
-    update(Game.restart(state));
+    restartCurrent();
   });
-  $('btn-newgame-broke').addEventListener('click', function () {
-    update(Game.restart(state));
+  $('btn-newgame-broke').addEventListener('click', restartCurrent);
+
+  $('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode-set]');
+    if (!b || b.dataset.modeSet === mode) return;
+    mode = b.dataset.modeSet;
+    try { window.localStorage.setItem(MODE_KEY, mode); } catch (err) { /* egal */ }
+    closeOverlay(el.ovMenu);
+    render();
+    if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemRules();
   });
 
   $('themes').addEventListener('click', function (e) {
@@ -311,7 +354,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      [el.ovPaytable, el.ovMenu, el.ovConfirm].forEach(closeOverlay);
+      [el.ovPaytable, el.ovMenu, el.ovConfirm, $('ov-hrules')].forEach(closeOverlay);
       if (!$('ov-tutorial').hidden) { markTutorialSeen(); closeOverlay($('ov-tutorial')); }
     }
   });
@@ -332,6 +375,8 @@
   // Andere Tabs/Fenster: Stand übernehmen
   window.addEventListener('storage', function (e) {
     if (e.key === STORAGE_KEY) { state = load(); render(); }
+    if (e.key === HOLDEM_KEY) { hstate = loadHoldem(); render(); }
+    if (e.key === MODE_KEY) { mode = loadMode(); render(); }
   });
 
   // ---------- Anleitung ----------
@@ -435,7 +480,143 @@
   });
   $('tut-skip').addEventListener('click', closeTutorial);
   tut.ov.addEventListener('click', function (e) { if (e.target === tut.ov) closeTutorial(); });
-  $('btn-tutorial').addEventListener('click', function () { closeOverlay(el.ovMenu); openTutorial(); });
+  $('btn-tutorial').addEventListener('click', function () {
+    closeOverlay(el.ovMenu);
+    if (mode === 'holdem') openHoldemRules(); else openTutorial();
+  });
+
+  // ---------- Casino Hold'em ----------
+  var hel = {
+    title: $('h-title'), highscore: $('h-highscore'), credits: $('h-credits'), ante: $('h-ante'), win: $('h-win'),
+    message: $('h-message'), paytable: $('h-paytable').tBodies[0], fulltable: $('h-fulltable'),
+    dealer: $('h-dealer'), player: $('h-player'), board: $('h-board'),
+    dealerLbl: $('h-dealer-lbl'), playerLbl: $('h-player-lbl'),
+    betOne: $('h-betone'), maxBet: $('h-maxbet'), deal: $('h-deal'), decide: $('h-decide'),
+    call: $('h-call'), fold: $('h-fold')
+  };
+  var HOLDEM_TITLE = "CASINO HOLD'EM";
+  var HOLDEM_TITLE_SHORT = "HOLD'EM";
+
+  // Ante-Tabelle auf dem Spielbildschirm: Hand | Quote | Auszahlung beim aktuellen Ante
+  var hPayRows = Holdem.ANTE_PAYS.map(function (p) {
+    var tr = document.createElement('tr');
+    tr.dataset.cat = String(p.cat);
+    tr.innerHTML = '<td></td><td></td><td></td>';
+    tr.cells[0].textContent = p.name;
+    tr.cells[1].textContent = p.mult + ':1';
+    hel.paytable.appendChild(tr);
+    return tr;
+  });
+  (function () {
+    var tr = document.createElement('tr');
+    tr.className = 'h-note';
+    tr.innerHTML = '<td colspan="3">Call zahlt 1:1 · Dealer ab Paar Vieren</td>';
+    hel.paytable.appendChild(tr);
+    hel.fulltable.innerHTML = '<thead><tr><th>Hand</th><th>Ante</th></tr></thead><tbody>' +
+      Holdem.ANTE_PAYS.map(function (p) { return '<tr><td>' + p.name + '</td><td>' + p.mult + ':1</td></tr>'; }).join('') +
+      '<tr><td>Call (wenn du gewinnst)</td><td>1:1</td></tr></tbody>';
+  })();
+
+  function cardHtml(c, cls) {
+    if (!c) return '<div class="card back' + (cls ? ' ' + cls : '') + '"></div>';
+    var sym = SUIT_SYMBOLS.standard[c.s];
+    var red = c.s === 'H' || c.s === 'D';
+    return '<div class="card' + (red ? ' red' : '') + (cls ? ' ' + cls : '') + '" role="img" aria-label="' +
+      Poker.rankLabel(c.r) + ' ' + { S: 'Pik', H: 'Herz', D: 'Karo', C: 'Kreuz' }[c.s] + '">' +
+      '<span class="rank">' + Poker.rankLabel(c.r) + '</span><span class="suit-s">' + sym + '</span><span class="pip">' + sym + '</span></div>';
+  }
+
+  function renderHoldem(season) {
+    var h = hstate;
+    var flop = h.phase === 'flop', res = h.phase === 'result';
+    hel.title.textContent = season ? HOLDEM_TITLE_SHORT + ' · ' + SEASON_NAMES[season] : HOLDEM_TITLE;
+    hel.highscore.textContent = h.highscore;
+    hel.credits.textContent = h.credits;
+    hel.ante.textContent = h.ante;
+    var ret = res && h.result ? h.result.ret : 0;
+    hel.win.textContent = ret;
+    var won = res && h.result && (h.result.outcome === 'win' || h.result.outcome === 'noqualify');
+    hel.win.parentNode.classList.toggle('has-win', !!won);
+
+    // Beste Hand des Spielers aus den sichtbaren Karten
+    var visibleBoard = flop ? h.board.slice(0, 3) : (res ? h.board : []);
+    var pBest = (flop || res) ? Holdem.best(h.player.concat(visibleBoard)) : null;
+    var dBest = res ? Holdem.best(h.dealer.concat(h.board)) : null;
+
+    // Ante-Tabelle: Auszahlung beim aktuellen Ante, Gewinnzeile markieren
+    var winCat = won ? Holdem.anteMult(pBest.cat) : null;
+    hPayRows.forEach(function (tr, i) {
+      var p = Holdem.ANTE_PAYS[i];
+      tr.cells[2].textContent = '+' + p.mult * h.ante;
+      tr.cells[2].classList.add('cur');
+      tr.classList.toggle('win', winCat !== null && p.mult === winCat);
+    });
+
+    // Karten
+    var hit = {};
+    if (res && pBest) pBest.idx.forEach(function (i) { hit[i] = true; });
+    function mark(i) { return res ? (hit[i] ? 'hit' : 'kicker') : ''; }
+    hel.player.innerHTML = [0, 1].map(function (i) { return cardHtml(h.player[i], h.player[i] ? mark(i) : ''); }).join('');
+    hel.dealer.innerHTML = [0, 1].map(function (i) { return cardHtml(res ? h.dealer[i] : null); }).join('');
+    hel.board.innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+      var show = res || (flop && i < 3);
+      return cardHtml(show ? h.board[i] : null, show ? mark(i + 2) : '');
+    }).join('');
+    hel.dealerLbl.textContent = 'Dealer' + (dBest ? ': ' + dBest.name : '');
+    hel.playerLbl.textContent = 'Du' + (pBest ? ': ' + pBest.name : '');
+
+    // Buttons
+    hel.betOne.disabled = !Holdem.canChangeBet(h);
+    hel.maxBet.disabled = flop || Holdem.maxAnte(h) < 1;
+    hel.deal.hidden = flop;
+    hel.decide.hidden = !flop;
+    hel.deal.disabled = !(Holdem.maxAnte(h) >= 1);
+    hel.call.textContent = 'Call ' + (2 * h.ante);
+
+    // Meldung
+    var msg = '', cls = '';
+    if (Holdem.isBroke(h)) { msg = 'Keine Credits mehr.'; cls = 'lose'; }
+    else if (flop) msg = 'Call (' + 2 * h.ante + ') oder Fold?';
+    else if (res && h.result) {
+      var o = h.result.outcome;
+      if (o === 'fold') { msg = 'Gefoldet. Ante verloren.'; cls = 'lose'; }
+      else if (o === 'noqualify') { msg = 'Dealer qualifiziert sich nicht. +' + ret; cls = 'win'; }
+      else if (o === 'win') {
+        msg = (pBest.cat === dBest.cat ? 'Gewonnen: ' + pBest.name + ', höhere Beikarten. +' : 'Gewonnen mit ' + pBest.name + '! +') + ret;
+        cls = 'win';
+      }
+      else if (o === 'tie') { msg = 'Gleichstand. Einsatz zurück.'; }
+      else {
+        msg = pBest.cat === dBest.cat ? 'Dealer gewinnt: ' + dBest.name + ', höhere Beikarten.' : 'Dealer gewinnt mit ' + dBest.name + '.';
+        cls = 'lose';
+      }
+    } else msg = 'Ante wählen, dann Deal';
+    hel.message.textContent = msg;
+    hel.message.className = 'message ' + cls;
+  }
+
+  function updateHoldem(next) {
+    if (next === hstate) return;
+    hstate = next;
+    saveHoldem();
+    render();
+  }
+
+  hel.betOne.addEventListener('click', function () { updateHoldem(Holdem.betOne(hstate)); });
+  hel.maxBet.addEventListener('click', function () { updateHoldem(Holdem.maxBet(hstate)); });
+  hel.deal.addEventListener('click', function () { updateHoldem(Holdem.deal(hstate)); });
+  hel.call.addEventListener('click', function () { updateHoldem(Holdem.call(hstate)); });
+  hel.fold.addEventListener('click', function () { updateHoldem(Holdem.fold(hstate)); });
+  $('h-btn-menu').addEventListener('click', function () { showVersion(); openOverlay(el.ovMenu); });
+  $('h-btn-rules').addEventListener('click', openHoldemRules);
+
+  function holdemSeen() {
+    try { return window.localStorage.getItem(HOLDEM_SEEN_KEY) === '1'; } catch (e) { return false; }
+  }
+  function openHoldemRules() {
+    try { window.localStorage.setItem(HOLDEM_SEEN_KEY, '1'); } catch (e) { /* egal */ }
+    openOverlay($('ov-hrules'));
+  }
 
   // ---------- Service Worker ----------
   function showVersion() {
@@ -470,6 +651,7 @@
 
   render();
 
-  // Beim allerersten Start die Anleitung zeigen
-  if (!tutorialSeen() && !Game.isBroke(state)) openTutorial();
+  // Beim allerersten Start die Anleitung zeigen (Videopoker) bzw. die Regeln (Hold'em)
+  if (mode === 'videopoker' && !tutorialSeen() && !Game.isBroke(state)) openTutorial();
+  if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemRules();
 })();

@@ -47,6 +47,47 @@
   </nav>
 </main>
 
+<main class="app holdem" id="app-holdem" hidden>
+  <header class="top">
+    <div class="title" id="h-title">CASINO HOLD'EM</div>
+    <div class="hi">HI <span id="h-highscore">100</span></div>
+  </header>
+
+  <table class="paytable h-paytable" id="h-paytable" aria-label="Ante-Auszahlung">
+    <tbody></tbody>
+  </table>
+
+  <section class="status">
+    <div class="stat"><span class="lbl">Credits</span><span class="val" id="h-credits">100</span></div>
+    <div class="stat stat-bet"><span class="lbl">Ante</span><span class="val" id="h-ante">1</span></div>
+    <div class="stat"><span class="lbl">Win</span><span class="val" id="h-win">0</span></div>
+  </section>
+
+  <div class="message" id="h-message" role="status" aria-live="polite"></div>
+
+  <section class="h-table" aria-label="Spieltisch">
+    <div class="h-row h-hands">
+      <div class="h-seat"><span class="h-lbl" id="h-dealer-lbl">Dealer</span><div class="h-cards" id="h-dealer"></div></div>
+      <div class="h-seat"><span class="h-lbl" id="h-player-lbl">Du</span><div class="h-cards" id="h-player"></div></div>
+    </div>
+    <div class="h-row"><div class="h-cards" id="h-board"></div></div>
+  </section>
+
+  <nav class="controls">
+    <div class="row">
+      <button type="button" class="btn small" id="h-btn-rules" aria-label="Regeln anzeigen">Regeln</button>
+      <button type="button" class="btn small" id="h-btn-menu" aria-label="Menü">Menü</button>
+      <button type="button" class="btn" id="h-betone">Bet One</button>
+      <button type="button" class="btn" id="h-maxbet">Max Bet</button>
+    </div>
+    <button type="button" class="btn primary" id="h-deal">Deal</button>
+    <div class="h-decide" id="h-decide" hidden>
+      <button type="button" class="btn primary h-fold" id="h-fold">Fold</button>
+      <button type="button" class="btn primary" id="h-call">Call</button>
+    </div>
+  </nav>
+</main>
+
 <!-- Paytable-Übersicht -->
 <div class="overlay" id="ov-paytable" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt-head">
@@ -67,10 +108,36 @@
       <button type="button" class="btn theme-btn" data-theme-set="synthwave">Synthwave</button>
       <button type="button" class="btn theme-btn" data-theme-set="seasons">8-bit Seasons</button>
     </div>
+    <h3>Spielart</h3>
+    <div class="themes" id="modes">
+      <button type="button" class="btn theme-btn" data-mode-set="videopoker">Videopoker</button>
+      <button type="button" class="btn theme-btn" data-mode-set="holdem">Casino Hold'em</button>
+    </div>
     <h3>Spiel</h3>
     <button type="button" class="btn" id="btn-tutorial">Anleitung</button>
     <button type="button" class="btn" id="btn-newgame-menu">Neues Spiel</button>
     <p class="hint" id="version"></p>
+    <button type="button" class="btn primary" data-close>Schließen</button>
+  </div>
+</div>
+
+<!-- Casino Hold'em: Regeln -->
+<div class="overlay" id="ov-hrules" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="hrules-head">
+    <h2 id="hrules-head">Casino Hold'em</h2>
+    <ul class="rules">
+      <li>Du spielst gegen den <em>Dealer</em>, nicht gegen eine Paytable.</li>
+      <li><em>Ante</em> wählen (1–5), dann <em>Deal</em>: Du bekommst 2 Karten, der Dealer 2 verdeckte, dazu 3 offene Gemeinschaftskarten (Flop).</li>
+      <li>Jetzt entscheiden: <em>Call</em> kostet 2 × Ante, <em>Fold</em> gibt auf, der Ante ist verloren.</li>
+      <li>Nach Call kommen 2 weitere Gemeinschaftskarten, der Dealer deckt auf. Jeder bildet die beste Hand aus 5 von 7 Karten.</li>
+      <li>Der Dealer braucht mindestens <em>ein Paar Vieren</em>. Hat er weniger, zahlt dein Ante laut Tabelle und der Call kommt zurück.</li>
+      <li>Hat er genug und du gewinnst: Ante laut Tabelle, Call 1:1. Gleichstand: alles zurück. Sonst ist der Einsatz verloren.</li>
+      <li>Für jede Runde brauchst du 3 × Ante Credits (Ante und möglicher Call).</li>
+      <li>Faustregel: Mit einem Paar oder besser, vier Karten zu Flush oder Straight oder einem Ass in der Hand callen, sehr schwache Hände folden. Vereinfacht, keine optimale Strategie.</li>
+    </ul>
+    <h3>Ante-Auszahlung</h3>
+    <table class="fulltable" id="h-fulltable"></table>
+    <p class="hint">Eigene Credits und eigener Highscore, unabhängig vom Videopoker.</p>
     <button type="button" class="btn primary" data-close>Schließen</button>
   </div>
 </div>
@@ -116,6 +183,7 @@
 
 <script src="js/poker.js"></script>
 <script src="js/game.js"></script>
+<script src="js/holdem.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

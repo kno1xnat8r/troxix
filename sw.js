@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = '2.1';
+var VERSION = '3.0';
 var CACHE = 'videopoker-' + VERSION;
 var ASSETS = [
   './',
@@ -13,6 +13,7 @@ var ASSETS = [
   './css/style.css',
   './js/poker.js',
   './js/game.js',
+  './js/holdem.js',
   './js/app.js',
   './manifest.json',
   './icons/icon-192.png',

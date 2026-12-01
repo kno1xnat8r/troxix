@@ -1,6 +1,6 @@
 # Poker – Jacks or Better
 
-**Poker** ist ein Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
+**Poker** enthält zwei Spiele: Videopoker (Variante „Jacks or Better“, Paytable 9/6) und **Casino Hold'em**, als Progressive Web App im Stil der 80er.
 Reines HTML, CSS und JavaScript, ohne Frameworks, ohne Build-Schritt, ohne externe Ressourcen.
 Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Designs:
 **Synthwave** und **8-bit Seasons** (Hintergrund wechselt mit der Jahreszeit).
@@ -12,7 +12,8 @@ Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Desig
 | `index.html` | Startseite und Oberfläche |
 | `css/style.css` | Layout und die zwei Designs (CSS-Variablen) |
 | `js/poker.js` | Deck, Mischen (Fisher-Yates + `crypto.getRandomValues`), Handauswertung, Paytable |
-| `js/game.js` | Spielablauf und Zustand (ohne DOM, testbar) |
+| `js/game.js` | Spielablauf und Zustand Videopoker, Jahreszeiten (ohne DOM, testbar) |
+| `js/holdem.js` | Casino Hold'em: beste 5 aus 7, Dealer-Qualifikation, Auszahlung, Spielablauf (ohne DOM, testbar) |
 | `js/app.js` | Darstellung, Eingaben, Speichern in `localStorage`, Service-Worker-Registrierung |
 | `sw.js` | Service Worker (Cache-First, Versionsnummer im Cache-Namen) |
 | `manifest.json` | Web-App-Manifest |
@@ -102,6 +103,29 @@ Neues Bild einsetzen: Original als PNG nach `img/seasons/` legen, auf 720 px Bre
 WebP (Qualität ca. 80) unter gleichem Namen speichern. Große Originale (mehrere MB) nicht direkt verwenden,
 sonst dauert die Offline-Speicherung lange.
 
+## Casino Hold'em
+
+Umschalten im **Menü → Spielart**. Hold'em hat eigene Credits (Start 100) und einen eigenen Highscore.
+Beim ersten Aufruf erscheinen die Regeln, später über den Button **Regeln** oder **Menü → Anleitung**.
+
+- **Ante** 1–5 (Bet One / Max Bet). Du bekommst 2 Karten, der Dealer 2 verdeckte, dazu 3 offene Gemeinschaftskarten.
+- **Call** (2 × Ante) oder **Fold** (Ante verloren). Nach Call kommen 2 weitere Gemeinschaftskarten, der Dealer deckt auf.
+  Gewertet wird jeweils die beste Hand aus 5 von 7 Karten.
+- Der Dealer qualifiziert sich ab **einem Paar Vieren**. Nicht qualifiziert: Ante zahlt laut Tabelle, Call kommt zurück.
+  Qualifiziert und du gewinnst: Ante laut Tabelle, Call 1:1. Gleichstand: alles zurück. Sonst alles verloren.
+
+| Hand des Spielers | Ante |
+|---|---:|
+| Royal Flush | 100:1 |
+| Straight Flush | 20:1 |
+| Four of a Kind | 10:1 |
+| Full House | 3:1 |
+| Flush | 2:1 |
+| Straight oder weniger | 1:1 |
+
+Nach der Runde sind die 5 Karten deiner besten Hand umrandet, die übrigen abgeblendet. Nach einem Fold
+werden Dealer-Karten und restliche Gemeinschaftskarten trotzdem aufgedeckt (zum Nachvollziehen).
+
 ## Spielregeln
 
 Beim ersten Start erklärt eine kurze **Anleitung** in 7 Schritten das Spiel (Einsatz, Deal, Hold, Draw, Gewinn, Tipps)
@@ -145,6 +169,7 @@ das Mischen sowie der Spielablauf und das Speichern und Laden einer laufenden Ha
 Dazu die Umstellung gespeicherter alter Designs (C64 → Synthwave, Underground → 8-bit Seasons)
 und alle Grenztage der Jahreszeiten (z. B. 14.03. Winter, 15.03. Frühling, 29.02. Winter),
 Ostersonntage mehrerer Jahre sowie frühestes (2285) und spätestes (2038) Ostern.
+Für Casino Hold'em: beste 5 aus 7 Karten inklusive Kicker, Dealer-Qualifikation, alle Auszahlungsfälle und der Spielablauf.
 
 ## Lokal testen (Windows)
 
@@ -164,6 +189,11 @@ Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Version
 „Website-Daten löschen“ bzw. in den Chrome-Entwicklertools unter Application → Service Workers → „Update on reload“.
 
 ## Annahmen
+
+- **Casino Hold'em:** Eine Runde startet nur mit mindestens 3 × Ante Credits (Ante und möglicher Call), wie im Casino üblich.
+  Reicht es für den gewählten Ante nicht, wird er beim Deal automatisch gesenkt. Unter 3 Credits ist das Spiel vorbei.
+  Alle 9 Karten der Runde stehen schon beim Deal fest, ein Neuladen ändert nichts. Kein AA-Bonus.
+  Hausvorteil: bei optimaler Strategie gut 2 % des Antes, wer immer callt, verliert im Schnitt etwa 7 % des Antes (Simulation).
 
 - **Bet One** zählt 1 → 2 → … → 5 und springt danach wieder auf 1. Mehr Credits als vorhanden lassen sich nicht setzen.
 - **Max Bet** setzt 5 Credits (bzw. alle restlichen Credits, wenn weniger als 5 übrig sind) und teilt sofort aus, wie an echten Automaten.

@@ -7,6 +7,7 @@
   var isNode = typeof module === 'object' && module.exports;
   var Poker = isNode ? require('../js/poker.js') : window.VPPoker;
   var Game = isNode ? require('../js/game.js') : window.VPGame;
+  var Holdem = isNode ? require('../js/holdem.js') : window.VPHoldem;
 
   var results = [];
   function test(name, fn) {
@@ -283,6 +284,146 @@
       var mdP = (palm.getMonth() + 1) * 100 + palm.getDate(), mdM = (mon.getMonth() + 1) * 100 + mon.getDate();
       ok(mdP >= 315 && mdM <= 531, y + ': ' + mdP + '–' + mdM);
     }
+  });
+
+
+  // ---------- Casino Hold'em: Auswertung ----------
+  function hb(spec) { return Holdem.best(hand(spec)); }
+  test("Hold'em: beste 5 aus 7 – Flush schlägt Straight", function () {
+    eq(hb('2H 7H 9H BH KH 10S 8D').name, 'Flush');
+  });
+  test("Hold'em: Royal Flush aus 7 Karten", function () { eq(hb('10S BS DS KS AS 2H 3D').cat, Holdem.CAT.ROYAL); });
+  test("Hold'em: Straight Flush A-2-3-4-5", function () {
+    var b = hb('AD 2D 3D 4D 5D KS KH');
+    eq(b.cat, Holdem.CAT.STRAIGHT_FLUSH); eq(b.rank[1], 5);
+  });
+  test("Hold'em: Straight A-2-3-4-5 ist der niedrigste Straight", function () {
+    eq(Holdem.compareRank(hb('AS 2H 3D 4C 5S 9H BD').rank, hb('2S 3H 4D 5C 6S 9H BD').rank), -1);
+  });
+  test("Hold'em: D-K-A-2-3 ist kein Straight", function () { eq(hb('DS KH AD 2C 3S 7H 8C').cat, Holdem.CAT.HIGH); });
+  test("Hold'em: zwei Drillinge ergeben Full House", function () {
+    var b = hb('9S 9H 9D 4C 4S 4H 2D');
+    eq(b.cat, Holdem.CAT.FULL_HOUSE); eq(b.rank.slice(1).join(), '9,4');
+  });
+  test("Hold'em: drei Paare – höchste zwei zählen, bester Kicker", function () {
+    var b = hb('KS KH 8D 8C 3S 3H AD');
+    eq(b.cat, Holdem.CAT.TWO_PAIR); eq(b.rank.slice(1).join(), '13,8,14');
+  });
+  test("Hold'em: gleiches Paar, Kicker entscheidet", function () {
+    eq(Holdem.compareRank(Holdem.rank5(hand('AS AH KD 7C 3S')), Holdem.rank5(hand('AD AC DD 7H 3D'))), 1);
+  });
+  test("Hold'em: gleiche Hand ist Gleichstand", function () {
+    eq(Holdem.compareRank(Holdem.rank5(hand('AS AH KD 7C 3S')), Holdem.rank5(hand('AD AC KH 7H 3D'))), 0);
+  });
+  test("Hold'em: Flush-Vergleich über alle 5 Karten", function () {
+    eq(Holdem.compareRank(Holdem.rank5(hand('AH KH 9H 6H 3H')), Holdem.rank5(hand('AS KS 9S 6S 2S'))), 1);
+  });
+  test("Hold'em: idx zeigt die 5 verwendeten Karten", function () {
+    var cards = hand('2C 7H 9H BH KH 10S 3H');
+    var b = Holdem.best(cards);
+    eq(b.idx.map(function (i) { return cards[i].s; }).join(''), 'HHHHH');
+  });
+  test("Hold'em: Dealer qualifiziert ab Paar Vieren", function () {
+    ok(!Holdem.qualifies(Holdem.rank5(hand('3S 3H KD 9C 7S'))), 'Paar Dreien');
+    ok(Holdem.qualifies(Holdem.rank5(hand('4S 4H KD 9C 7S'))), 'Paar Vieren');
+    ok(!Holdem.qualifies(Holdem.rank5(hand('AS KH DD 9C 7S'))), 'Ass hoch');
+    ok(Holdem.qualifies(Holdem.rank5(hand('2S 2H 3D 3C 7S'))), 'Two Pair klein');
+  });
+  test("Hold'em: Ante-Tabelle", function () {
+    var C = Holdem.CAT;
+    eq(Holdem.anteMult(C.ROYAL), 100); eq(Holdem.anteMult(C.STRAIGHT_FLUSH), 20); eq(Holdem.anteMult(C.QUADS), 10);
+    eq(Holdem.anteMult(C.FULL_HOUSE), 3); eq(Holdem.anteMult(C.FLUSH), 2);
+    eq(Holdem.anteMult(C.STRAIGHT), 1); eq(Holdem.anteMult(C.PAIR), 1); eq(Holdem.anteMult(C.HIGH), 1);
+  });
+
+  // ---------- Casino Hold'em: Auszahlung (Ante 2, Call 4) ----------
+  test("Hold'em: Dealer nicht qualifiziert → Ante laut Tabelle, Call zurück", function () {
+    // Spieler Flush (2:1), Dealer nur Paar Dreien
+    var r = Holdem.settle(hand('AH 2H'), hand('3S 3C'), hand('5H 9H KH 7D BC'), 2);
+    eq(r.outcome, 'noqualify'); eq(r.ret, 2 + 2 * 2 + 4);
+  });
+  test("Hold'em: Dealer nicht qualifiziert, Spieler schwächer → trotzdem Ante 1:1", function () {
+    var r = Holdem.settle(hand('2C 6D'), hand('AS 3C'), hand('5H 9H KH 7D BC'), 2);
+    eq(r.outcome, 'noqualify'); eq(r.ret, 2 + 2 + 4);
+  });
+  test("Hold'em: Spieler gewinnt → Ante laut Tabelle + Call 1:1", function () {
+    // Spieler Full House (3:1), Dealer Paar Könige
+    var r = Holdem.settle(hand('9S 9D'), hand('KS 2C'), hand('9H 4D 4C KH 7S'), 2);
+    eq(r.outcome, 'win'); eq(r.ret, 2 + 6 + 8);
+  });
+  test("Hold'em: Gleichstand → Einsätze zurück", function () {
+    // Beide spielen das Board (Straight 5–9)
+    var r = Holdem.settle(hand('2C 3D'), hand('2S 3H'), hand('5H 6C 7D 8S 9H'), 2);
+    eq(r.outcome, 'tie'); eq(r.ret, 6);
+  });
+  test("Hold'em: Dealer gewinnt → alles verloren", function () {
+    var r = Holdem.settle(hand('5S 6D'), hand('AS AD'), hand('2H 9C BD KS 3H'), 2);
+    eq(r.outcome, 'lose'); eq(r.ret, 0);
+  });
+  test("Hold'em: Royal Flush mit Ante 5 zahlt 500 + Ante + Call doppelt", function () {
+    var r = Holdem.settle(hand('AS KS'), hand('2C 2D'), hand('DS BS 10S 2H 7C'), 5);
+    eq(r.outcome, 'win'); eq(r.ret, 5 + 500 + 20);
+  });
+
+  // ---------- Casino Hold'em: Spielablauf ----------
+  test("Hold'em: Startzustand und getrennte Credits", function () {
+    var h = Holdem.newState();
+    eq(h.credits, 100); eq(h.ante, 1); eq(h.phase, 'idle');
+  });
+  test("Hold'em: Deal zieht Ante ab, 2+2+5 Karten, alle verschieden", function () {
+    var h = Holdem.deal(Holdem.betOne(Holdem.newState()), rand0);
+    eq(h.credits, 98); eq(h.phase, 'flop');
+    eq(h.player.length + h.dealer.length + h.board.length, 9);
+    var seen = {};
+    h.player.concat(h.dealer, h.board).forEach(function (c) { seen[c.r + c.s] = true; });
+    eq(Object.keys(seen).length, 9);
+  });
+  test("Hold'em: Fold verliert nur den Ante", function () {
+    var h = Holdem.fold(Holdem.deal(Holdem.newState(), rand0));
+    eq(h.credits, 99); eq(h.phase, 'result'); eq(h.result.outcome, 'fold');
+  });
+  test("Hold'em: Call zieht 2 × Ante ab und schreibt Rückzahlung gut", function () {
+    var s = Holdem.newState(); s.ante = 3;
+    var d = Holdem.deal(s, rand0);
+    var r = Holdem.call(d);
+    var exp = Holdem.settle(d.player, d.dealer, d.board, 3).ret;
+    eq(r.credits, 100 - 9 + exp); eq(r.result.ret, exp);
+  });
+  test("Hold'em: während Flop kein Bet-Wechsel, kein neuer Deal", function () {
+    var d = Holdem.deal(Holdem.newState(), rand0);
+    ok(Holdem.betOne(d) === d); ok(Holdem.deal(d, rand0) === d); ok(Holdem.maxBet(d, rand0) === d);
+    ok(Holdem.call(Holdem.newState()).phase === 'idle');
+  });
+  test("Hold'em: Runde nur mit 3 × Ante Credits", function () {
+    var s = Holdem.newState(); s.credits = 8; s.ante = 3;
+    var d = Holdem.deal(s, rand0);
+    eq(d.ante, 2, 'Ante auf 2 gesenkt'); eq(d.credits, 6);
+    var t = Holdem.newState(); t.credits = 2;
+    ok(Holdem.isBroke(t)); ok(Holdem.deal(t, rand0) === t);
+  });
+  test("Hold'em: Max Bet setzt höchstmöglichen Ante", function () {
+    eq(Holdem.maxBet(Holdem.newState(), rand0).ante, 5);
+    var s = Holdem.newState(); s.credits = 10;
+    eq(Holdem.maxBet(s, rand0).ante, 3);
+  });
+  test("Hold'em: Bet One zählt 1→5→1 und beachtet Credits", function () {
+    var s = Holdem.newState(), seq = [];
+    for (var i = 0; i < 6; i++) { s = Holdem.betOne(s); seq.push(s.ante); }
+    eq(seq.join(), '2,3,4,5,1,2');
+    var t = Holdem.newState(); t.credits = 7; t.ante = 2;
+    eq(Holdem.betOne(t).ante, 1);
+  });
+  test("Hold'em: laufende Runde übersteht Speichern und Laden", function () {
+    var d = Holdem.deal(Holdem.newState(), rand0);
+    var r = Holdem.restore(JSON.parse(JSON.stringify(d)));
+    eq(JSON.stringify(r), JSON.stringify(d));
+    eq(JSON.stringify(Holdem.call(r)), JSON.stringify(Holdem.call(d)));
+  });
+  test("Hold'em: kaputte Daten ergeben frischen Zustand", function () {
+    eq(Holdem.restore(null).credits, 100);
+    var d = Holdem.deal(Holdem.newState(250), rand0); d.board[0] = d.player[0];
+    var r = Holdem.restore(JSON.parse(JSON.stringify(d)));
+    eq(r.phase, 'idle'); eq(r.highscore, 250);
   });
 
   // ---------- Ausgabe ----------
