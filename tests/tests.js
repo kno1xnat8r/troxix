@@ -244,9 +244,45 @@
       ok(Game.SEASONS.indexOf(s) >= 0, 'unbekannt: ' + s);
       count[s] = (count[s] || 0) + 1;
     }
-    eq(count.halloween, 17); eq(count.weihnachten, 26);
+    // 2028: Ostersonntag 16.04. → Ostern 09.04.–17.04. (9 Tage, aus dem Frühling)
+    eq(count.halloween, 17); eq(count.weihnachten, 26); eq(count.ostern, 9);
     eq(count.sommer, 92); eq(count.herbst, 91 - 17);
-    eq(count.fruehling, 17 + 30 + 31); eq(count.winter, 5 + 31 + 29 + 14);
+    eq(count.fruehling, 17 + 30 + 31 - 9); eq(count.winter, 5 + 31 + 29 + 14);
+  });
+
+  // ---------- Ostern ----------
+  // Bekannte Ostersonntage (Tag, Monat)
+  var EASTER = { 2008: [23, 3], 2011: [24, 4], 2024: [31, 3], 2025: [20, 4], 2026: [5, 4], 2027: [28, 3],
+    2028: [16, 4], 2029: [1, 4], 2030: [21, 4], 2038: [25, 4], 2285: [22, 3] };
+  Object.keys(EASTER).forEach(function (y) {
+    var d = EASTER[y];
+    test('Ostersonntag ' + y + ' ist der ' + d[0] + '.' + d[1] + '.', function () {
+      var e = Game.easterSunday(Number(y));
+      eq(e.getDate() + '.' + (e.getMonth() + 1), d[0] + '.' + d[1]);
+    });
+  });
+  function seasonOn(y, m, d, h) { return Game.seasonFor(new Date(y, m - 1, d, h === undefined ? 12 : h)); }
+  test('Ostern 2026: Palmsonntag 29.03. bis Ostermontag 06.04.', function () {
+    eq(seasonOn(2026, 3, 28), 'fruehling', 'Samstag davor');
+    eq(seasonOn(2026, 3, 29, 0), 'ostern', 'Palmsonntag 00:00');
+    eq(seasonOn(2026, 4, 5), 'ostern', 'Ostersonntag');
+    eq(seasonOn(2026, 4, 6, 23), 'ostern', 'Ostermontag 23:00');
+    eq(seasonOn(2026, 4, 7, 0), 'fruehling', 'Dienstag danach');
+  });
+  test('Frühestes Ostern (2285): Palmsonntag 15.03. ist Ostern, 14.03. Winter', function () {
+    eq(seasonOn(2285, 3, 14), 'winter'); eq(seasonOn(2285, 3, 15), 'ostern'); eq(seasonOn(2285, 3, 23), 'ostern');
+  });
+  test('Spätestes Ostern (2038): bis Ostermontag 26.04.', function () {
+    eq(seasonOn(2038, 4, 17), 'fruehling'); eq(seasonOn(2038, 4, 18), 'ostern');
+    eq(seasonOn(2038, 4, 26), 'ostern'); eq(seasonOn(2038, 4, 27), 'fruehling');
+  });
+  test('Ostern liegt 2000–2299 immer im Frühling (nie Winter oder Sommer betroffen)', function () {
+    for (var y = 2000; y < 2300; y++) {
+      var e = Game.easterSunday(y);
+      var palm = new Date(y, e.getMonth(), e.getDate() - 7), mon = new Date(y, e.getMonth(), e.getDate() + 1);
+      var mdP = (palm.getMonth() + 1) * 100 + palm.getDate(), mdM = (mon.getMonth() + 1) * 100 + mon.getDate();
+      ok(mdP >= 315 && mdM <= 531, y + ': ' + mdP + '–' + mdM);
+    }
   });
 
   // ---------- Ausgabe ----------

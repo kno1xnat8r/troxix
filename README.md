@@ -1,6 +1,6 @@
-# Videopoker – Jacks or Better
+# Poker – Jacks or Better
 
-Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
+**Poker** ist ein Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
 Reines HTML, CSS und JavaScript, ohne Frameworks, ohne Build-Schritt, ohne externe Ressourcen.
 Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Designs:
 **Synthwave** und **8-bit Seasons** (Hintergrund wechselt mit der Jahreszeit).
@@ -16,6 +16,7 @@ Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Desig
 | `js/app.js` | Darstellung, Eingaben, Speichern in `localStorage`, Service-Worker-Registrierung |
 | `sw.js` | Service Worker (Cache-First, Versionsnummer im Cache-Namen) |
 | `manifest.json` | Web-App-Manifest |
+| `img/seasons/` | Hintergründe für 8-bit Seasons: `.webp` (720 px breit, werden geladen und offline gespeichert) und die `.png`-Originale (werden nicht geladen) |
 | `icons/` | App-Icons 192×192 und 512×512 (aus `tools/icon-source.webp`, umgewandelt mit `tools/convert-icon.ps1`) |
 | `tests/` | Tests für Handauswertung und Spielablauf |
 | `tools/` | Hilfsskripte: lokaler Server, Icon-Generator |
@@ -51,13 +52,18 @@ Suchmaschinen werden per `noindex` gebeten, die Seite nicht aufzunehmen.
 3. Menü **⋮ → „App installieren“** (bei manchen Versionen „Zum Startbildschirm hinzufügen“).
 4. Die App startet danach vom Startbildschirm im Vollbild und funktioniert ohne Internet.
 
-Im Menü der App steht die installierte Version, z. B. „Version: v1 · offline bereit“.
+Im Menü der App steht die installierte Version, z. B. „Version: 2.0 · offline bereit“.
+
+Der App-Name auf dem Startbildschirm heißt jetzt **Poker**. Bei bereits installierten Apps übernimmt Android
+den neuen Namen erst, wenn Chrome das Manifest neu einliest (kann einige Tage dauern). Sofort geht es mit
+App deinstallieren und neu installieren. Dabei kann je nach Android-/Chrome-Version der Spielstand verloren gehen.
 
 ## Updates ausliefern
 
 Der Service Worker liefert alle Dateien aus dem Cache. Damit Änderungen auf dem Handy ankommen:
 
-1. In `sw.js` die Versionsnummer erhöhen, z. B. `var VERSION = 'v1';` → `var VERSION = 'v2';`
+1. In `sw.js` die Versionsnummer erhöhen. Schema **Hauptversion.Unterversion**:
+   kleine Änderungen und Korrekturen `'2.0'` → `'2.1'` → `'2.2'`, größere Neuerungen `'2.x'` → `'3.0'`.
    Das geht direkt auf GitHub: `sw.js` öffnen, Stift-Symbol (Edit), Zahl ändern, **Commit changes**.
 2. Geänderte Dateien über **Add file → Upload files** erneut hochladen (gleichnamige Dateien werden ersetzt).
 3. Beim nächsten Start der App mit Internetverbindung lädt Chrome den neuen Service Worker,
@@ -65,7 +71,11 @@ Der Service Worker liefert alle Dateien aus dem Cache. Damit Änderungen auf dem
    der Spielstand bleibt erhalten. Notfalls die App einmal ganz schließen und neu öffnen.
 
 Ohne Erhöhung der Versionsnummer bleiben die alten Dateien im Cache.
-Neue Dateien müssen zusätzlich in die Liste `ASSETS` in `sw.js`.
+Neue Dateien müssen zusätzlich in die Liste `ASSETS` in `sw.js`. Achtung: Fehlt eine dort eingetragene Datei,
+schlägt die ganze Offline-Speicherung fehl.
+
+Der interne Cache-Name (`videopoker-<Version>`) und die Speicher-Schlüssel (`videopoker.state`) heißen absichtlich
+weiter „videopoker“: So bleiben Spielstände erhalten und alte Caches werden gefunden und gelöscht.
 
 ## Design „8-bit Seasons“
 
@@ -74,14 +84,23 @@ geprüft beim Start und jedes Mal, wenn die App wieder in den Vordergrund kommt.
 
 | Jahreszeit | Zeitraum | Bild |
 |---|---|---|
-| Winter | 27.12. – 14.03. | `img/seasons/winter.png` |
-| Frühling | 15.03. – 31.05. | `img/seasons/fruehling.png` |
-| Sommer | 01.06. – 31.08. | `img/seasons/sommer.png` |
-| Herbst | 01.09. – 30.11. (ohne Halloween) | `img/seasons/herbst.png` |
-| Halloween | 15.10. – 31.10. | `img/seasons/halloween.png` |
-| Weihnachten | 01.12. – 26.12. | `img/seasons/weihnachten.png` |
+| Winter | 27.12. – 14.03. | `img/seasons/winter.webp` |
+| Frühling | 15.03. – 31.05. (ohne Ostern) | `img/seasons/fruehling.webp` |
+| Ostern | Palmsonntag – Ostermontag (jedes Jahr berechnet) | `img/seasons/ostern.webp` |
+| Sommer | 01.06. – 31.08. | `img/seasons/sommer.webp` |
+| Herbst | 01.09. – 30.11. (ohne Halloween) | `img/seasons/herbst.webp` |
+| Halloween | 15.10. – 31.10. | `img/seasons/halloween.webp` |
+| Weihnachten | 01.12. – 26.12. | `img/seasons/weihnachten.webp` |
 
-Der 29.02. gehört zum Winter. Solange ein Bild fehlt, zeigt die App eine einfarbige Fläche je Jahreszeit.
+Der 29.02. gehört zum Winter. Ostern liegt immer im Frühling (frühestens 15.03., spätestens 26.04.).
+Fehlt ein Bild, zeigt die App eine einfarbige Fläche.
+
+Anzeigen und Buttons sind halbtransparent (60 % Deckkraft, `--ui-a` in `css/style.css`), nur die Karten sind deckend.
+Die Farben je Jahreszeit sind aus dem jeweiligen Bild abgeleitet (`[data-season="…"]` in `css/style.css`).
+
+Neues Bild einsetzen: Original als PNG nach `img/seasons/` legen, auf 720 px Breite verkleinern und als
+WebP (Qualität ca. 80) unter gleichem Namen speichern. Große Originale (mehrere MB) nicht direkt verwenden,
+sonst dauert die Offline-Speicherung lange.
 
 ## Spielregeln
 
@@ -124,7 +143,8 @@ Getestet werden alle Kombinationen und Grenzfälle (A-2-3-4-5, Royal Flush gegen
 Paar Zehnen gegen Paar Buben, D-K-A-2-3), die Auszahlungen inklusive 4000 für den Royal Flush bei 5 Credits,
 das Mischen sowie der Spielablauf und das Speichern und Laden einer laufenden Hand.
 Dazu die Umstellung gespeicherter alter Designs (C64 → Synthwave, Underground → 8-bit Seasons)
-und alle Grenztage der Jahreszeiten (z. B. 14.03. Winter, 15.03. Frühling, 29.02. Winter).
+und alle Grenztage der Jahreszeiten (z. B. 14.03. Winter, 15.03. Frühling, 29.02. Winter),
+Ostersonntage mehrerer Jahre sowie frühestes (2285) und spätestes (2038) Ostern.
 
 ## Lokal testen (Windows)
 

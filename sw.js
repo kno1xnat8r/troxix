@@ -1,10 +1,11 @@
 /*
  * Service Worker – Cache-First, komplett offline.
- * Für ein Update: VERSION erhöhen (z. B. 'v2'), committen, pushen.
+ * Für ein Update: VERSION erhöhen, committen, pushen.
+ * Schema Hauptversion.Unterversion: kleine Änderungen 2.0 → 2.1 → 2.2, größere 2.x → 3.0.
  */
 'use strict';
 
-var VERSION = 'v1';
+var VERSION = '2.0';
 var CACHE = 'videopoker-' + VERSION;
 var ASSETS = [
   './',
@@ -15,7 +16,14 @@ var ASSETS = [
   './js/app.js',
   './manifest.json',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './img/seasons/weihnachten.webp',
+  './img/seasons/winter.webp',
+  './img/seasons/ostern.webp',
+  './img/seasons/fruehling.webp',
+  './img/seasons/sommer.webp',
+  './img/seasons/herbst.webp',
+  './img/seasons/halloween.webp'
 ];
 
 self.addEventListener('install', function (event) {

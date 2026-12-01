@@ -9,12 +9,12 @@
   var STORAGE_KEY = 'videopoker.state';
 
   var THEME_COLORS = { synthwave: '#140a2e', seasons: '#1a1c2c' };
-  var SEASON_NAMES = { weihnachten: 'WEIHNACHTEN', winter: 'WINTER', fruehling: 'FRÜHLING', sommer: 'SOMMER', herbst: 'HERBST', halloween: 'HALLOWEEN' };
+  var SEASON_NAMES = { weihnachten: 'WEIHNACHTEN', winter: 'WINTER', ostern: 'OSTERN', fruehling: 'FRÜHLING', sommer: 'SOMMER', herbst: 'HERBST', halloween: 'HALLOWEEN' };
 
   // Texte je Design. Fachbegriffe bleiben Englisch.
   var TEXT = {
     synthwave: {
-      title: 'VIDEOPOKER',
+      title: 'POKER',
       idle: function () { return 'Bet wählen, dann Deal'; },
       dealt: 'Karten antippen für Hold, dann Draw',
       win: function (name, w) { return name + '! +' + w + ' Credits'; },
@@ -23,7 +23,7 @@
       brokeHead: 'Game Over'
     },
     seasons: {
-      title: 'VIDEOPOKER',
+      title: 'POKER',
       idle: function () { return 'BET WÄHLEN, DANN DEAL'; },
       dealt: 'KARTEN ANTIPPEN = HOLD, DANN DRAW',
       win: function (name, w) { return name + '! +' + w + ' CREDITS'; },
@@ -441,8 +441,16 @@
   function showVersion() {
     if (!('caches' in window)) { el.version.textContent = ''; return; }
     caches.keys().then(function (keys) {
-      var k = keys.filter(function (n) { return n.indexOf('videopoker-') === 0; }).sort().pop();
-      el.version.textContent = k ? 'Version: ' + k.replace('videopoker-', '') + ' · offline bereit' : 'Noch nicht offline gespeichert';
+      // Cache-Namen 'videopoker-<Version>' (interner Name bleibt, damit alte Caches gefunden und gelöscht werden).
+      // Versionen numerisch vergleichen, damit z. B. 2.10 nach 2.9 kommt.
+      var versions = keys.filter(function (n) { return n.indexOf('videopoker-') === 0; })
+        .map(function (n) { return n.slice('videopoker-'.length); })
+        .sort(function (a, b) {
+          var x = a.replace(/^v/, '').split('.'), y = b.replace(/^v/, '').split('.');
+          return (Number(x[0]) - Number(y[0])) || ((Number(x[1]) || 0) - (Number(y[1]) || 0));
+        });
+      var v = versions.pop();
+      el.version.textContent = v ? 'Version: ' + v + ' · offline bereit' : 'Noch nicht offline gespeichert';
     }).catch(function () { el.version.textContent = ''; });
   }
 

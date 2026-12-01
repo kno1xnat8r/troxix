@@ -511,6 +511,7 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
 }
 [data-season="weihnachten"] { --season-bg: #2a2466; --season-img: url("../img/seasons/weihnachten.webp"); }
 [data-season="winter"]      { --season-bg: #2c2a78; --season-img: url("../img/seasons/winter.webp"); }
+[data-season="ostern"]      { --season-bg: #4f9036; --season-img: url("../img/seasons/ostern.webp"); }
 [data-season="fruehling"]   { --season-bg: #3f8a2a; --season-img: url("../img/seasons/fruehling.webp"); }
 [data-season="sommer"]      { --season-bg: #1f6fb8; --season-img: url("../img/seasons/sommer.webp"); }
 [data-season="herbst"]      { --season-bg: #a8471a; --season-img: url("../img/seasons/herbst.webp"); }
@@ -534,6 +535,7 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   --ui-rgb: 26, 28, 44;
   --s-line: #f4f4f4;
   --s-pri: #ffcd75;
+  --s-pri-rgb: 255, 205, 117;
   --s-pri-fg: #1a1c2c;
   --ui: rgba(var(--ui-rgb), var(--ui-a));
   --bg: rgb(var(--ui-rgb));
@@ -555,12 +557,13 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   --pri-fg: var(--s-pri-fg);
   --pri-border: var(--s-line);
 }
-[data-season="weihnachten"] { --ui-rgb: 22, 16, 73;  --s-line: #e4d6f7; --s-pri: #f2b84b; --s-pri-fg: #161049; --s-hi: #ffd98a; }
-[data-season="winter"]      { --ui-rgb: 21, 20, 77;  --s-line: #dcd6ff; --s-pri: #8f84f0; --s-pri-fg: #0f0e3a; --s-hi: #c8c1ff; }
-[data-season="fruehling"]   { --ui-rgb: 20, 44, 42;  --s-line: #efe7a8; --s-pri: #eba3c4; --s-pri-fg: #142c2a; --s-hi: #ffc9e0; }
-[data-season="sommer"]      { --ui-rgb: 0, 52, 100;  --s-line: #f3ebc0; --s-pri: #3cc3dc; --s-pri-fg: #002a4a; --s-hi: #9debf8; }
-[data-season="herbst"]      { --ui-rgb: 40, 21, 25;  --s-line: #f6c7a8; --s-pri: #e0682e; --s-pri-fg: #1e0c0e; --s-hi: #ffbe8f; }
-[data-season="halloween"]   { --ui-rgb: 28, 9, 28;   --s-line: #f2bfae; --s-pri: #ff8f1f; --s-pri-fg: #1c091c; --s-hi: #ffbd6b; }
+[data-season="weihnachten"] { --ui-rgb: 22, 16, 73;  --s-line: #e4d6f7; --s-pri: #f2b84b; --s-pri-rgb: 242, 184, 75; --s-pri-fg: #161049; --s-hi: #ffd98a; }
+[data-season="winter"]      { --ui-rgb: 21, 20, 77;  --s-line: #dcd6ff; --s-pri: #8f84f0; --s-pri-rgb: 143, 132, 240; --s-pri-fg: #0f0e3a; --s-hi: #c8c1ff; }
+[data-season="ostern"]      { --ui-rgb: 26, 64, 45;  --s-line: #eef3b0; --s-pri: #eba3c4; --s-pri-rgb: 235, 163, 196; --s-pri-fg: #1a402d; --s-hi: #ffd2e3; }
+[data-season="fruehling"]   { --ui-rgb: 20, 44, 42;  --s-line: #efe7a8; --s-pri: #eba3c4; --s-pri-rgb: 235, 163, 196; --s-pri-fg: #142c2a; --s-hi: #ffc9e0; }
+[data-season="sommer"]      { --ui-rgb: 0, 52, 100;  --s-line: #f3ebc0; --s-pri: #3cc3dc; --s-pri-rgb: 60, 195, 220; --s-pri-fg: #002a4a; --s-hi: #9debf8; }
+[data-season="herbst"]      { --ui-rgb: 40, 21, 25;  --s-line: #f6c7a8; --s-pri: #e0682e; --s-pri-rgb: 224, 104, 46; --s-pri-fg: #1e0c0e; --s-hi: #ffbe8f; }
+[data-season="halloween"]   { --ui-rgb: 28, 9, 28;   --s-line: #f2bfae; --s-pri: #ff8f1f; --s-pri-rgb: 255, 143, 31; --s-pri-fg: #1c091c; --s-hi: #ffbd6b; }
 [data-theme="seasons"] .top,
 [data-theme="seasons"] .paytable,
 [data-theme="seasons"] .stat,
@@ -570,10 +573,18 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   box-shadow: none;
   text-shadow: var(--outline);
 }
-[data-theme="seasons"] .btn.primary { background: var(--pri-bg); text-shadow: none; }
+/* Draw: halbtransparent in der Signalfarbe, Rahmen und Schrift kräftig */
+[data-theme="seasons"] .btn.primary {
+  background: rgba(var(--s-pri-rgb), .45);
+  border-color: var(--s-pri);
+  color: #ffffff;
+  text-shadow: var(--outline);
+}
 [data-theme="seasons"] .stat.has-win { background: var(--win-bg); text-shadow: none; }
 [data-theme="seasons"] .paytable tr.win td { text-shadow: none; }
 [data-theme="seasons"] .btn:disabled { opacity: .5; }
+/* Aktives Design im Menü: deckend in der Signalfarbe */
+[data-theme="seasons"] .theme-btn.active { background: var(--s-pri); color: var(--s-pri-fg); border-color: var(--s-pri); text-shadow: none; }
 [data-theme="seasons"] .top {
   align-items: center;
   padding: 0 6px;

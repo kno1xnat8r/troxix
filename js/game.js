@@ -29,10 +29,30 @@
    * Alle Grenzen inklusive, ganzer Tag:
    *   Winter 27.12.–14.03. · Frühling 15.03.–31.05. · Sommer 01.06.–31.08. · Herbst 01.09.–30.11.
    *   Halloween 15.10.–31.10. (statt Herbst) · Weihnachten 01.12.–26.12.
+   *   Ostern: Palmsonntag bis Ostermontag (statt Frühling), jedes Jahr neu berechnet.
+   *   Liegt immer im Frühling: frühester Palmsonntag 15.03., spätester Ostermontag 26.04.
    */
-  var SEASONS = ['weihnachten', 'winter', 'fruehling', 'sommer', 'herbst', 'halloween'];
+  var SEASONS = ['weihnachten', 'winter', 'ostern', 'fruehling', 'sommer', 'herbst', 'halloween'];
+
+  // Ostersonntag im gregorianischen Kalender (Gaußsche Osterformel, Variante nach Meeus/Jones/Butcher)
+  function easterSunday(year) {
+    var a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    var m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var month = Math.floor((h + l - 7 * m + 114) / 31);
+    var day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+
   function seasonFor(date) {
     var md = (date.getMonth() + 1) * 100 + date.getDate(); // z. B. 15. März → 315
+    var easter = easterSunday(date.getFullYear());
+    var today = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    var palm = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() - 7);
+    var easterMonday = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 1);
+    if (today >= palm && today <= easterMonday) return 'ostern';
     if (md >= 1015 && md <= 1031) return 'halloween';
     if (md >= 1201 && md <= 1226) return 'weihnachten';
     if (md >= 1227 || md <= 314) return 'winter';
@@ -182,6 +202,7 @@
     THEMES: THEMES,
     SEASONS: SEASONS,
     seasonFor: seasonFor,
+    easterSunday: easterSunday,
     newState: newState,
     canChangeBet: canChangeBet,
     canDeal: canDeal,
