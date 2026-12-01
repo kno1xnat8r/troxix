@@ -515,27 +515,44 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
 [data-season="sommer"]      { --season-bg: #1f6fb8; --season-img: url("../img/seasons/sommer.webp"); }
 [data-season="herbst"]      { --season-bg: #a8471a; --season-img: url("../img/seasons/herbst.webp"); }
 [data-season="halloween"]   { --season-bg: #4a2a5c; --season-img: url("../img/seasons/halloween.webp"); }
-[data-theme="seasons"] .paytable,
-[data-theme="seasons"] .stat { box-shadow: 3px 3px 0 #000; }
 [data-theme="seasons"] .card.back {
   background:
     repeating-linear-gradient(0deg, transparent 0 6px, var(--back2) 6px 8px),
     repeating-linear-gradient(90deg, var(--back1) 0 6px, var(--back2) 6px 8px);
 }
-[data-theme="seasons"] .message {
-  background: var(--panel-bg);
-  border: var(--bw) solid var(--panel-border);
-  box-shadow: 3px 3px 0 #000;
-}
-/* Ausgegraute Buttons deckend lassen (sonst scheint das Bild durch) */
-[data-theme="seasons"] .btn:disabled { opacity: 1; color: #5d6b84; border-color: #5d6b84; background: #262b44; }
+[data-theme="seasons"] .message { border: var(--bw) solid var(--panel-border); }
 [data-theme="seasons"] .title { font-size: 14px; letter-spacing: .04em; }
+
+/* Anzeigen und Buttons durchsichtig, damit das Bild sichtbar bleibt (Karten bleiben deckend).
+   --ui-a: Deckkraft der Flächen (0 = ganz durchsichtig). Lesbarkeit über schwarze Schriftkontur. */
+[data-theme="seasons"] {
+  --ui-a: 0;
+  --ui: rgba(26, 28, 44, var(--ui-a));
+  --pri-a: var(--ui-a);
+  --outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, .8);
+  --col-bg: rgba(255, 205, 117, .22);
+}
+[data-theme="seasons"] .top,
+[data-theme="seasons"] .paytable,
+[data-theme="seasons"] .stat,
+[data-theme="seasons"] .message,
+[data-theme="seasons"] .btn {
+  background: var(--ui);
+  box-shadow: none;
+  text-shadow: var(--outline);
+}
+[data-theme="seasons"] .btn.primary {
+  background: rgba(239, 125, 87, var(--pri-a));
+  color: #ffcd75;
+  border-color: #ffcd75;
+}
+[data-theme="seasons"] .stat.has-win { background: var(--win-bg); text-shadow: none; }
+[data-theme="seasons"] .paytable tr.win td { text-shadow: none; }
+[data-theme="seasons"] .btn:disabled { opacity: .55; }
 [data-theme="seasons"] .top {
   align-items: center;
   padding: 0 6px;
-  background: var(--panel-bg);
   border: var(--bw) solid var(--panel-border);
-  box-shadow: 3px 3px 0 #000;
 }
 
 /* ---------- Kleine Höhen (z. B. 360×640 mit Leisten) ---------- */
