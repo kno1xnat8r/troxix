@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = '3.0';
+var VERSION = '3.1';
 var CACHE = 'videopoker-' + VERSION;
 var ASSETS = [
   './',

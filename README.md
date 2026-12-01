@@ -106,7 +106,9 @@ sonst dauert die Offline-Speicherung lange.
 ## Casino Hold'em
 
 Umschalten im **Menü → Spielart**. Hold'em hat eigene Credits (Start 100) und einen eigenen Highscore.
-Beim ersten Aufruf erscheinen die Regeln, später über den Button **Regeln** oder **Menü → Anleitung**.
+Beim ersten Aufruf erklärt eine **Anleitung in 7 Schritten** das Spiel an einer Beispielrunde (Ante, Call oder Fold,
+Aufdecken, Auszahlung mit Rechenbeispiel, Tipps). Später über **Menü → Anleitung** oder im Fenster **Regeln**
+(Kurzfassung) über „Schritt-für-Schritt-Anleitung“.
 
 - **Ante** 1–5 (Bet One / Max Bet). Du bekommst 2 Karten, der Dealer 2 verdeckte, dazu 3 offene Gemeinschaftskarten.
 - **Call** (2 × Ante) oder **Fold** (Ante verloren). Nach Call kommen 2 weitere Gemeinschaftskarten, der Dealer deckt auf.

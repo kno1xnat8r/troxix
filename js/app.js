@@ -338,7 +338,7 @@
     try { window.localStorage.setItem(MODE_KEY, mode); } catch (err) { /* egal */ }
     closeOverlay(el.ovMenu);
     render();
-    if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemRules();
+    if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemTutorial();
   });
 
   $('themes').addEventListener('click', function (e) {
@@ -355,7 +355,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       [el.ovPaytable, el.ovMenu, el.ovConfirm, $('ov-hrules')].forEach(closeOverlay);
-      if (!$('ov-tutorial').hidden) { markTutorialSeen(); closeOverlay($('ov-tutorial')); }
+      if (!$('ov-tutorial').hidden) closeTutorial();
     }
   });
 
@@ -384,9 +384,6 @@
 
   function tutorialSeen() {
     try { return window.localStorage.getItem(TUTORIAL_KEY) === '1'; } catch (e) { return false; }
-  }
-  function markTutorialSeen() {
-    try { window.localStorage.setItem(TUTORIAL_KEY, '1'); } catch (e) { /* egal */ }
   }
 
   // Mini-Karten für die Anleitung. spec: "BS BH 4D", held/new: Indizes
@@ -446,43 +443,122 @@
     } }
   ];
 
+  // Mini-Karten für die Hold'em-Anleitung. 'XX' = verdeckt, hit = Indizes der Karten der besten Hand
+  function hMini(spec, hit) {
+    return '<div class="mini-cards h-mini">' + spec.split(' ').map(function (t, i) {
+      if (t === 'XX') return '<span class="mini back"></span>';
+      var su = t.slice(-1);
+      var cls = 'mini' + ((su === 'H' || su === 'D') ? ' red' : '') +
+        (hit ? (hit.indexOf(i) >= 0 ? ' hit' : ' kicker') : '');
+      return '<span class="' + cls + '">' + t.slice(0, -1) + '<span>' + SUIT_SYMBOLS.standard[su] + '</span></span>';
+    }).join('') + '</div>';
+  }
+  function hTable(dealer, player, board, hitP, hitB) {
+    return '<div class="tut-table">' +
+      '<div class="tut-seat"><span class="tut-lbl">Dealer</span>' + hMini(dealer) + '</div>' +
+      '<div class="tut-seat"><span class="tut-lbl">Du</span>' + hMini(player, hitP) + '</div></div>' +
+      '<div class="tut-seat"><span class="tut-lbl">Gemeinschaftskarten</span>' + hMini(board, hitB) + '</div>';
+  }
+
+  var HOLDEM_TUTORIAL = [
+    { title: "Casino Hold'em", body: function () {
+      return '<p>Hier spielst du <em>gegen den Dealer</em>. Ihr bekommt beide 2 eigene Karten, dazu kommen 5 <em>Gemeinschaftskarten</em> in die Mitte, die für euch beide zählen.</p>' +
+        '<p>Jeder bildet aus seinen 2 Karten und den 5 in der Mitte die <em>beste Pokerhand aus 5 Karten</em>. Die bessere Hand gewinnt.</p>' +
+        '<p>Hold\'em hat eigene <em>100 Credits</em> und einen eigenen Highscore. Eine Runde: Ante, Deal, Call oder Fold, Aufdecken.</p>';
+    } },
+    { title: 'Die Hände', body: function () {
+      return '<p>Von der besten zur schwächsten:</p><ul>' +
+        '<li>Royal Flush, Straight Flush, Four of a Kind</li>' +
+        '<li>Full House, Flush, Straight</li>' +
+        '<li>Three of a Kind, Two Pair</li>' +
+        '<li><em>Pair</em>: hier zählt jedes Paar, auch Zweien</li>' +
+        '<li><em>High Card</em>: nichts davon, die höchste Karte zählt</li>' +
+        '</ul><p>Haben beide dieselbe Hand, entscheiden die übrigen Karten (Beikarten). Sind auch die gleich, ist es Gleichstand.</p>';
+    } },
+    { title: '1. Ante und Deal', body: function () {
+      return '<p>Mit ' + key('Bet One') + ' wählst du den <em>Ante</em> (1 bis 5 Credits), dann ' + key('Deal') + '. Hier: Ante 2.</p>' +
+        hTable('XX XX', 'AH KH', '10H 7H 2C XX XX') +
+        '<p>Du siehst deine 2 Karten und die ersten 3 Gemeinschaftskarten (<em>Flop</em>). Die Dealer-Karten bleiben verdeckt.</p>';
+    } },
+    { title: '2. Call oder Fold', body: function () {
+      return '<p>Jetzt entscheidest du:</p><ul>' +
+        '<li>' + key('Call') + ': du spielst weiter und setzt <em>2 × Ante</em> dazu (hier 4).</li>' +
+        '<li>' + key('Fold') + ': du gibst auf, der Ante (2) ist verloren.</li></ul>' +
+        hMini('AH KH 10H 7H 2C') +
+        '<p>Hier: Ass und König plus <em>4 Herz</em>. Noch ein Herz, und du hast einen Flush. Klarer <em>Call</em>.</p>' +
+        '<p>Deshalb brauchst du für jede Runde 3 × Ante Credits.</p>';
+    } },
+    { title: '3. Aufdecken', body: function () {
+      return '<p>Nach dem Call kommen die letzten 2 Gemeinschaftskarten, dann deckt der Dealer auf.</p>' +
+        hTable('DS DD', 'AH KH', '10H 7H 2C 5H 9S', [0, 1], [0, 1, 3]) +
+        '<p>Du: <em>Flush</em> aus 5 Herz (umrandet). Dealer: <em>ein Paar Damen</em>. Du gewinnst.</p>';
+    } },
+    { title: '4. Auszahlung', body: function () {
+      return '<p>Der Dealer spielt nur mit, wenn er mindestens <em>ein Paar Vieren</em> hat (er „qualifiziert sich“). Mit Paar Damen hat er das.</p>' +
+        '<div class="mini-pay"><span>Einsatz: Ante 2 + Call 4</span><span>6</span></div>' +
+        '<div class="mini-pay"><span>Ante: Flush zahlt 2:1</span><span>2 + 4</span></div>' +
+        '<div class="mini-pay"><span>Call zahlt 1:1</span><span>4 + 4</span></div>' +
+        '<div class="mini-pay"><span>Zurück 14, Gewinn</span><span>+8</span></div>' +
+        '<ul><li>Dealer <em>nicht qualifiziert</em>: Ante laut Tabelle, Call kommt zurück, egal was du hast.</li>' +
+        '<li><em>Gleichstand</em>: alles zurück. <em>Dealer besser</em>: alles verloren.</li></ul>';
+    } },
+    { title: 'Tipps', body: function () {
+      return '<ul>' +
+        '<li><em>Öfter callen als folden.</em> Gute Spieler folden nur etwa jede 5. Hand.</li>' +
+        '<li>Der Dealer qualifiziert sich etwa in jeder 4. Runde nicht. Dann zahlt dein Ante sogar ohne jede Hand.</li>' +
+        '<li>Call mit einem Paar oder besser (auch wenn das Paar mit der Mitte entsteht).</li>' +
+        '<li>Call mit 4 Karten einer Farbe oder 4 in Folge.</li>' +
+        '<li>Call meist mit Ass oder König in der Hand.</li>' +
+        '<li>Fold, wenn du nichts hast: kein Paar, keine Chance auf Flush oder Straight, nur kleine Karten.</li>' +
+        '<li>Faustregeln, keine optimale Strategie. Kurzfassung der Regeln: Button ' + key('Regeln') + '.</li>' +
+        '</ul>';
+    } }
+  ];
+
+  var tutSteps = TUTORIAL;
+  var tutKey = TUTORIAL_KEY;
   var tutStep = 0;
   var tut = {
     ov: $('ov-tutorial'), head: $('tut-head'), body: $('tut-body'), count: $('tut-count'),
     dots: $('tut-dots'), prev: $('tut-prev'), next: $('tut-next')
   };
-  TUTORIAL.forEach(function () { tut.dots.appendChild(document.createElement('span')); });
+
 
   function renderTutorial() {
-    var step = TUTORIAL[tutStep];
+    var step = tutSteps[tutStep];
     tut.head.textContent = step.title;
     tut.body.innerHTML = step.body();
-    tut.count.textContent = (tutStep + 1) + '/' + TUTORIAL.length;
+    tut.count.textContent = (tutStep + 1) + '/' + tutSteps.length;
     Array.prototype.forEach.call(tut.dots.children, function (d, i) { d.classList.toggle('on', i === tutStep); });
     tut.prev.disabled = tutStep === 0;
-    tut.next.textContent = tutStep === TUTORIAL.length - 1 ? 'Los geht’s' : 'Weiter';
+    tut.next.textContent = tutStep === tutSteps.length - 1 ? 'Los geht’s' : 'Weiter';
     tut.ov.querySelector('.panel').scrollTop = 0;
   }
-  function openTutorial() {
+  // steps: TUTORIAL (Videopoker) oder HOLDEM_TUTORIAL; seenKey: wo „gesehen“ gemerkt wird
+  function openTutorial(steps, seenKey) {
+    tutSteps = steps || TUTORIAL;
+    tutKey = seenKey || TUTORIAL_KEY;
+    tut.dots.innerHTML = '';
+    tutSteps.forEach(function () { tut.dots.appendChild(document.createElement('span')); });
     tutStep = 0;
     renderTutorial();
     openOverlay(tut.ov);
     tut.next.focus({ preventScroll: true });
   }
   function closeTutorial() {
-    markTutorialSeen();
+    try { window.localStorage.setItem(tutKey, '1'); } catch (e) { /* egal */ }
     closeOverlay(tut.ov);
   }
 
   tut.prev.addEventListener('click', function () { if (tutStep > 0) { tutStep--; renderTutorial(); } });
   tut.next.addEventListener('click', function () {
-    if (tutStep < TUTORIAL.length - 1) { tutStep++; renderTutorial(); } else closeTutorial();
+    if (tutStep < tutSteps.length - 1) { tutStep++; renderTutorial(); } else closeTutorial();
   });
   $('tut-skip').addEventListener('click', closeTutorial);
   tut.ov.addEventListener('click', function (e) { if (e.target === tut.ov) closeTutorial(); });
   $('btn-tutorial').addEventListener('click', function () {
     closeOverlay(el.ovMenu);
-    if (mode === 'holdem') openHoldemRules(); else openTutorial();
+    if (mode === 'holdem') openHoldemTutorial(); else openTutorial();
   });
 
   // ---------- Casino Hold'em ----------
@@ -613,10 +689,9 @@
   function holdemSeen() {
     try { return window.localStorage.getItem(HOLDEM_SEEN_KEY) === '1'; } catch (e) { return false; }
   }
-  function openHoldemRules() {
-    try { window.localStorage.setItem(HOLDEM_SEEN_KEY, '1'); } catch (e) { /* egal */ }
-    openOverlay($('ov-hrules'));
-  }
+  function openHoldemRules() { openOverlay($('ov-hrules')); }
+  function openHoldemTutorial() { openTutorial(HOLDEM_TUTORIAL, HOLDEM_SEEN_KEY); }
+  $('hrules-tutorial').addEventListener('click', function () { closeOverlay($('ov-hrules')); openHoldemTutorial(); });
 
   // ---------- Service Worker ----------
   function showVersion() {
@@ -653,5 +728,5 @@
 
   // Beim allerersten Start die Anleitung zeigen (Videopoker) bzw. die Regeln (Hold'em)
   if (mode === 'videopoker' && !tutorialSeen() && !Game.isBroke(state)) openTutorial();
-  if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemRules();
+  if (mode === 'holdem' && !holdemSeen() && !Holdem.isBroke(hstate)) openHoldemTutorial();
 })();
