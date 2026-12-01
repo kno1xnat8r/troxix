@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = '3.1';
+var VERSION = '3.2';
 var CACHE = 'videopoker-' + VERSION;
 var ASSETS = [
   './',
@@ -18,6 +18,8 @@ var ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/icon-maskable-192.png',
+  './icons/icon-maskable-512.png',
   './img/seasons/weihnachten.webp',
   './img/seasons/winter.webp',
   './img/seasons/ostern.webp',

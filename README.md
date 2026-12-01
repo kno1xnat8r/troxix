@@ -18,9 +18,8 @@ Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Desig
 | `sw.js` | Service Worker (Cache-First, Versionsnummer im Cache-Namen) |
 | `manifest.json` | Web-App-Manifest |
 | `img/seasons/` | Hintergründe für 8-bit Seasons: `.webp` (720 px breit, werden geladen und offline gespeichert) und die `.png`-Originale (werden nicht geladen) |
-| `icons/` | App-Icons 192×192 und 512×512 (aus `tools/icon-source.webp`, umgewandelt mit `tools/convert-icon.ps1`) |
+| `icons/` | App-Icons 192×192 und 512×512, dazu `icon-maskable-*` (für Launcher, die zuschneiden) und das Original `icon-source.webp` |
 | `tests/` | Tests für Handauswertung und Spielablauf |
-| `tools/` | Hilfsskripte: lokaler Server, Icon-Generator |
 
 ## Auf GitHub Pages bringen (nur im Browser, ohne Git)
 
@@ -33,7 +32,7 @@ Eine Installation von Git oder Node ist nicht nötig, alles geht über die GitHu
 3. Im neuen Repository **Add file → Upload files**. Den **Inhalt** des Projektordners
    (also `index.html`, `manifest.json`, `sw.js`, `README.md` und die Ordner `css`, `js`, `icons`)
    in das Fenster ziehen. `index.html` muss danach direkt im Hauptordner liegen, nicht in einem Unterordner.
-   `tests` und `tools` sind für das Spiel nicht nötig, schaden aber auch nicht.
+   `tests` ist für das Spiel nicht nötig, schadet aber auch nicht.
 4. Unten **Commit changes** klicken.
 5. **Settings → Pages**: unter „Build and deployment → Source“ **Deploy from a branch** wählen,
    Branch `main` und Ordner `/ (root)`, **Save**.
@@ -173,19 +172,20 @@ und alle Grenztage der Jahreszeiten (z. B. 14.03. Winter, 15.03. Frühling, 29.0
 Ostersonntage mehrerer Jahre sowie frühestes (2285) und spätestes (2038) Ostern.
 Für Casino Hold'em: beste 5 aus 7 Karten inklusive Kicker, Dealer-Qualifikation, alle Auszahlungsfälle und der Spielablauf.
 
-## Lokal testen (Windows)
+## Lokal testen
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\serve.ps1
+Die App braucht einen kleinen lokalen Webserver (direkt als Datei geöffnet funktioniert der Service Worker nicht).
+Mit installiertem Python im Projektordner:
+
+```
+python -m http.server 8080
 ```
 
-Danach `http://localhost:8080/` öffnen. Ein anderes Bild (PNG, JPG oder WebP, am besten quadratisch) als Icon übernehmen:
+Danach `http://localhost:8080/` öffnen. Einfacher ohne Installation: nach dem Hochladen direkt auf GitHub Pages testen.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\convert-icon.ps1 tools\icon-source.webp
-```
-
-(`tools/make-icons.ps1` erzeugt das frühere, selbst gezeichnete Pixel-Icon und überschreibt dabei die Icons.)
+**Icon wechseln:** quadratisches Bild als `icons/icon-source.webp` ablegen und daraus erzeugen:
+`icon-192.png` und `icon-512.png` (Bild unverändert skaliert) sowie `icon-maskable-192.png` und `icon-maskable-512.png`
+(Bild auf 78 % verkleinert, mittig auf schwarzem Grund). Danach die Version in `sw.js` erhöhen.
 
 Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Versionserhöhung oder nach
 „Website-Daten löschen“ bzw. in den Chrome-Entwicklertools unter Application → Service Workers → „Update on reload“.
@@ -205,7 +205,8 @@ Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Version
 - Die früheren Designs **C64** und **Underground** wurden entfernt. Wer Underground gespeichert hatte, bekommt beim nächsten Start **8-bit Seasons**, wer C64 hatte, **Synthwave** (Spielstand und laufende Hand bleiben erhalten).
 - Kartenwerte auf Deutsch: B = Bube, D = Dame, K = König, A = Ass.
 - Die Paytable steht dauerhaft kompakt auf dem Spielbildschirm (aktueller Einsatz als Spalte hervorgehoben, Gewinnzeile markiert). Der Button „Paytable“ blendet zusätzlich die Übersicht mit Erklärungen ein. Diese Übersicht darf auf kleinen Bildschirmen scrollen, der Spielbildschirm selbst nicht.
-- Das Icon ist ein vorgegebenes Bild (`tools/icon-source.webp`), skaliert auf 192 und 512 Pixel. Es ist auch als „maskable“ eingetragen: Android schneidet es dann je nach Launcher rund oder abgerundet zu, der äußere Neonrahmen und der Rand der Chips können dabei wegfallen, die Asse bleiben sichtbar.
+- Das Icon ist ein vorgegebenes Bild (`icons/icon-source.webp`: Asse, Chips, Synthwave-Sonne). Für Launcher, die Icons rund oder abgerundet zuschneiden, gibt es eine eigene „maskable“-Fassung: Bild auf 78 % verkleinert auf schwarzem Grund, damit Asse und Chips vollständig bleiben. Dabei fällt der äußere Neonrahmen weg.
+- Ein neues Icon erscheint auf bereits installierten Apps erst, wenn Chrome das Manifest neu einliest (kann bis zu einigen Tagen dauern). Sofort geht es nur durch Neuinstallation.
 - Kehrt die App mit einer neuen Service-Worker-Version zurück, lädt sie sich einmal automatisch neu. Das ist unkritisch, weil der Spielstand vorher gespeichert ist.
 - Die Anleitung erscheint nur beim allerersten Start (gemerkt unter eigenem Schlüssel in `localStorage`). „Neues Spiel“ zeigt sie nicht erneut. Die Strategie-Tipps sind bewusst einfache Faustregeln, keine vollständige optimale Strategie.
 - Das Querformat ist über das Manifest gesperrt (`orientation: portrait`). Im Browser-Tab (nicht installiert) lässt sich das nicht erzwingen.
