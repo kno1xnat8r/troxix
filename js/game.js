@@ -14,7 +14,8 @@
   'use strict';
 
   var START_CREDITS = 100;
-  var THEMES = ['synthwave', 'c64', 'underground'];
+  // Erlaubte Designs. Unbekannte (z. B. das entfernte 'c64') werden beim Laden zu 'synthwave'.
+  var THEMES = ['synthwave', 'underground'];
   var PHASES = ['idle', 'dealt', 'result'];
 
   function clone(s) { return JSON.parse(JSON.stringify(s)); }

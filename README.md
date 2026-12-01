@@ -2,15 +2,15 @@
 
 Videopoker (Variante „Jacks or Better“, Paytable 9/6) als Progressive Web App im Stil der 80er.
 Reines HTML, CSS und JavaScript, ohne Frameworks, ohne Build-Schritt, ohne externe Ressourcen.
-Nach der Installation läuft das Spiel komplett offline. Drei umschaltbare Designs:
-**Synthwave**, **C64** und **Underground**.
+Nach der Installation läuft das Spiel komplett offline. Zwei umschaltbare Designs:
+**Synthwave** und **Underground**.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
 | `index.html` | Startseite und Oberfläche |
-| `css/style.css` | Layout und die drei Designs (CSS-Variablen) |
+| `css/style.css` | Layout und die zwei Designs (CSS-Variablen) |
 | `js/poker.js` | Deck, Mischen (Fisher-Yates + `crypto.getRandomValues`), Handauswertung, Paytable |
 | `js/game.js` | Spielablauf und Zustand (ohne DOM, testbar) |
 | `js/app.js` | Darstellung, Eingaben, Speichern in `localStorage`, Service-Worker-Registrierung |
@@ -132,6 +132,7 @@ Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Version
 - Der Einsatz wird beim **Deal** abgezogen. Wird die App mitten in einer Hand geschlossen, geht es mit denselben Karten, Holds und demselben Restdeck weiter. Die nachgezogenen Karten stehen also schon beim Deal fest, ein Neuladen ändert nichts am Ergebnis.
 - „Neues Spiel“ im Menü mitten in einer Hand verwirft die laufende Hand samt Einsatz.
 - Der Highscore ist der höchste je erreichte Credit-Stand. Ein Neustart beginnt mit 100, der Highscore ist also mindestens 100.
+- Das frühere Design **C64** wurde entfernt. Wer es gespeichert hatte, bekommt beim nächsten Start automatisch **Synthwave** (Spielstand und laufende Hand bleiben erhalten).
 - Kartenwerte auf Deutsch: B = Bube, D = Dame, K = König, A = Ass.
 - Im Design **Underground** gibt es nur eine Akzentfarbe (Signalrot). Herz und Karo werden dort deshalb als hohle Symbole (♡ ♢) in Schwarz gezeichnet statt in Rot.
 - Die Paytable steht dauerhaft kompakt auf dem Spielbildschirm (aktueller Einsatz als Spalte hervorgehoben, Gewinnzeile markiert). Der Button „Paytable“ blendet zusätzlich die Übersicht mit Erklärungen ein. Diese Übersicht darf auf kleinen Bildschirmen scrollen, der Spielbildschirm selbst nicht.

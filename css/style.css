@@ -1,5 +1,5 @@
 /* =========================================================
-   Videopoker – Styles. Drei Designs über CSS-Variablen.
+   Videopoker – Styles. Zwei Designs über CSS-Variablen.
    ========================================================= */
 
 /* ---------- Design 1: Synthwave (Standard) ---------- */
@@ -48,52 +48,7 @@
   --spacing: .02em;
 }
 
-/* ---------- Design 2: C64 ---------- */
-[data-theme="c64"] {
-  --font: "Courier New", ui-monospace, "Droid Sans Mono", monospace;
-  --weight: 700;
-  --frame: #7b71d6;
-  --frame-w: 10px;
-  --bg: #352879;
-  --fg: #a69df5;
-  --muted: #8a80e0;
-  --accent: #a69df5;
-  --accent2: #a69df5;
-  --radius: 0;
-  --bw: 2px;
-  --text-shadow: none;
-  --title-color: #a69df5;
-  --panel-bg: #352879;
-  --panel-border: #a69df5;
-  --scrim: rgba(20, 14, 60, .75);
-  --card-bg: #ffffff;
-  --card-fg: #000000;
-  --card-red: #883932;
-  --card-border: #7b71d6;
-  --card-shadow: none;
-  --back1: #7b71d6;
-  --back2: #352879;
-  --hold-bg: #a69df5;
-  --hold-fg: #352879;
-  --hold-shadow: none;
-  --win-bg: #a69df5;
-  --win-fg: #352879;
-  --col-bg: #4c3fa6;
-  --col-fg: #ffffff;
-  --btn-bg: #352879;
-  --btn-fg: #a69df5;
-  --btn-border: #a69df5;
-  --btn-shadow: none;
-  --pri-bg: #a69df5;
-  --pri-fg: #352879;
-  --pri-border: #a69df5;
-  --pri-shadow: none;
-  --bet-fg: #ffffff;
-  --transform: uppercase;
-  --spacing: .04em;
-}
-
-/* ---------- Design 3: Underground ---------- */
+/* ---------- Design 2: Underground ---------- */
 [data-theme="underground"] {
   --font: ui-monospace, "Cascadia Mono", "Roboto Mono", "Droid Sans Mono", "Courier New", monospace;
   --weight: 900;
@@ -262,13 +217,6 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
 }
 .message.win { color: var(--accent); text-shadow: var(--text-shadow); }
 .message.lose { color: var(--muted); }
-[data-theme="c64"] .message::after {
-  content: "\2588";
-  display: inline-block;
-  margin-left: .2em;
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
 
 /* ---------- Karten ---------- */
 .cards {
@@ -565,14 +513,6 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   background: repeating-linear-gradient(0deg, var(--back1) 0 4px, var(--back2) 4px 8px);
 }
 [data-theme="underground"] .message.lose { color: var(--fg); }
-
-/* C64: Rahmen + Blockschrift */
-[data-theme="c64"] .paytable,
-[data-theme="c64"] .stat:not(.has-win) { background: transparent; }
-[data-theme="c64"] .card.back {
-  background:
-    repeating-linear-gradient(0deg, var(--back1) 0 4px, var(--back2) 4px 8px);
-}
 
 /* ---------- Kleine Höhen (z. B. 360×640 mit Leisten) ---------- */
 @media (max-height: 620px) {

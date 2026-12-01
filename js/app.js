@@ -8,7 +8,7 @@
   var Game = window.VPGame;
   var STORAGE_KEY = 'videopoker.state';
 
-  var THEME_COLORS = { synthwave: '#140a2e', c64: '#352879', underground: '#0b0b0b' };
+  var THEME_COLORS = { synthwave: '#140a2e', underground: '#0b0b0b' };
 
   // Texte je Design. Fachbegriffe bleiben Englisch.
   var TEXT = {
@@ -20,15 +20,6 @@
       lose: 'Kein Gewinn. Nächste Runde?',
       broke: 'Keine Credits mehr.',
       brokeHead: 'Game Over'
-    },
-    c64: {
-      title: '**** VIDEOPOKER 64 ****',
-      idle: function () { return 'READY.'; },
-      dealt: 'ANTIPPEN = HOLD. DANN DRAW.',
-      win: function (name, w) { return name + '! +' + w + ' CREDITS'; },
-      lose: '?NO WIN ERROR',
-      broke: '?OUT OF CREDITS ERROR',
-      brokeHead: 'LOAD"*",8,1'
     },
     underground: {
       title: 'VIDEOPOKER // KELLER',
