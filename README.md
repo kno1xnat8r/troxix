@@ -123,6 +123,8 @@ Wer Node installiert hat, kann sie auch mit `node tests/tests.js` ausführen.
 Getestet werden alle Kombinationen und Grenzfälle (A-2-3-4-5, Royal Flush gegen Straight Flush,
 Paar Zehnen gegen Paar Buben, D-K-A-2-3), die Auszahlungen inklusive 4000 für den Royal Flush bei 5 Credits,
 das Mischen sowie der Spielablauf und das Speichern und Laden einer laufenden Hand.
+Dazu die Umstellung gespeicherter alter Designs (C64 → Synthwave, Underground → 8-bit Seasons)
+und alle Grenztage der Jahreszeiten (z. B. 14.03. Winter, 15.03. Frühling, 29.02. Winter).
 
 ## Lokal testen (Windows)
 
