@@ -493,9 +493,9 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   opacity: .55;
 }
 
-/* 8-bit Seasons: Hintergrund je Jahreszeit.
-   Ohne Bild bleibt die Grundfarbe stehen (ein fehlendes Bild bricht nichts).
-   Bilder: img/seasons/<jahreszeit>.png, Pixel-Art bleibt beim Hochskalieren scharf. */
+/* 8-bit Seasons: Hintergrund je Jahreszeit (img/seasons/<jahreszeit>.webp, 720 px breit).
+   Die Grundfarbe steht darunter, falls ein Bild fehlt oder noch lädt.
+   Originale in voller Größe liegen als .png daneben und werden von der App nicht geladen. */
 [data-theme="seasons"] body { background: none; }
 [data-theme="seasons"] .bg { display: block; background: var(--bg); }
 [data-theme="seasons"] .sun,
@@ -504,18 +504,17 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   position: absolute;
   inset: 0;
   background-color: var(--season-bg, #1a1c2c);
-  background-position: center bottom;
+  background-image: var(--season-img, none);
+  background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
-[data-season="weihnachten"] { --season-bg: #29366f; }
-[data-season="winter"]      { --season-bg: #41a6f6; }
-[data-season="fruehling"]   { --season-bg: #38b764; }
-[data-season="sommer"]      { --season-bg: #3b5dc9; }
-[data-season="herbst"]      { --season-bg: #a7470f; }
-[data-season="halloween"]   { --season-bg: #2b1a3a; }
+[data-season="weihnachten"] { --season-bg: #2a2466; --season-img: url("../img/seasons/weihnachten.webp"); }
+[data-season="winter"]      { --season-bg: #2c2a78; --season-img: url("../img/seasons/winter.webp"); }
+[data-season="fruehling"]   { --season-bg: #3f8a2a; --season-img: url("../img/seasons/fruehling.webp"); }
+[data-season="sommer"]      { --season-bg: #1f6fb8; --season-img: url("../img/seasons/sommer.webp"); }
+[data-season="herbst"]      { --season-bg: #a8471a; --season-img: url("../img/seasons/herbst.webp"); }
+[data-season="halloween"]   { --season-bg: #4a2a5c; --season-img: url("../img/seasons/halloween.webp"); }
 [data-theme="seasons"] .paytable,
 [data-theme="seasons"] .stat { box-shadow: 3px 3px 0 #000; }
 [data-theme="seasons"] .card.back {
@@ -528,6 +527,9 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   border: var(--bw) solid var(--panel-border);
   box-shadow: 3px 3px 0 #000;
 }
+/* Ausgegraute Buttons deckend lassen (sonst scheint das Bild durch) */
+[data-theme="seasons"] .btn:disabled { opacity: 1; color: #5d6b84; border-color: #5d6b84; background: #262b44; }
+[data-theme="seasons"] .title { font-size: 14px; letter-spacing: .04em; }
 [data-theme="seasons"] .top {
   align-items: center;
   padding: 0 6px;
