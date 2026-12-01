@@ -190,6 +190,11 @@ Danach `http://localhost:8080/` öffnen. Einfacher ohne Installation: nach dem H
 Hinweis: Durch den Service Worker sieht man lokale Änderungen erst nach Versionserhöhung oder nach
 „Website-Daten löschen“ bzw. in den Chrome-Entwicklertools unter Application → Service Workers → „Update on reload“.
 
+## Bilder und Icon
+
+Die Hintergrundbilder für 8-bit Seasons (`img/seasons/`) und das App-Icon (`icons/`) wurden **KI-generiert mit ChatGPT** (OpenAI).
+Für die App wurden sie nur verkleinert bzw. zugeschnitten (WebP-Fassungen der Hintergründe, Icon in 192/512 Pixel und als „maskable“-Fassung).
+
 ## Annahmen
 
 - **Casino Hold'em:** Eine Runde startet nur mit mindestens 3 × Ante Credits (Ante und möglicher Call), wie im Casino üblich.
