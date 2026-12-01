@@ -523,15 +523,44 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
 [data-theme="seasons"] .message { border: var(--bw) solid var(--panel-border); }
 [data-theme="seasons"] .title { font-size: 14px; letter-spacing: .04em; }
 
-/* Anzeigen und Buttons durchsichtig, damit das Bild sichtbar bleibt (Karten bleiben deckend).
-   --ui-a: Deckkraft der Flächen (0 = ganz durchsichtig). Lesbarkeit über schwarze Schriftkontur. */
+/* Anzeigen und Buttons halbtransparent, damit das Bild sichtbar bleibt (Karten bleiben deckend).
+   Farben je Jahreszeit, abgeleitet aus dem jeweiligen Bild:
+   --ui-rgb  dunkelster Bildton für die Flächen   --s-line  heller Ton für Schrift und Rahmen
+   --s-pri   Signalfarbe für Flächen (Draw, Hold)   --s-pri-fg  Schrift darauf
+   --s-hi    hellere Signalfarbe für Schrift (Titel, Bet, aktuelle Paytable-Spalte)
+   --ui-a    Deckkraft der Flächen (0 = ganz durchsichtig, 1 = deckend) */
 [data-theme="seasons"] {
-  --ui-a: 0;
-  --ui: rgba(26, 28, 44, var(--ui-a));
-  --pri-a: var(--ui-a);
-  --outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000, 0 0 6px rgba(0, 0, 0, .8);
-  --col-bg: rgba(255, 205, 117, .22);
+  --ui-a: .6;
+  --ui-rgb: 26, 28, 44;
+  --s-line: #f4f4f4;
+  --s-pri: #ffcd75;
+  --s-pri-fg: #1a1c2c;
+  --ui: rgba(var(--ui-rgb), var(--ui-a));
+  --bg: rgb(var(--ui-rgb));
+  --panel-bg: rgb(var(--ui-rgb));
+  --outline: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000;
+  --fg: var(--s-line);
+  --panel-border: var(--s-line);
+  --btn-fg: var(--s-line);
+  --btn-border: var(--s-line);
+  --s-hi: #ffe2a8;
+  --title-color: var(--s-hi);
+  --accent: var(--s-hi);
+  --bet-fg: var(--s-hi);
+  --col-fg: var(--s-hi);
+  --col-bg: rgba(255, 255, 255, .2);
+  --hold-bg: var(--s-pri);
+  --hold-fg: var(--s-pri-fg);
+  --pri-bg: var(--s-pri);
+  --pri-fg: var(--s-pri-fg);
+  --pri-border: var(--s-line);
 }
+[data-season="weihnachten"] { --ui-rgb: 22, 16, 73;  --s-line: #e4d6f7; --s-pri: #f2b84b; --s-pri-fg: #161049; --s-hi: #ffd98a; }
+[data-season="winter"]      { --ui-rgb: 21, 20, 77;  --s-line: #dcd6ff; --s-pri: #8f84f0; --s-pri-fg: #0f0e3a; --s-hi: #c8c1ff; }
+[data-season="fruehling"]   { --ui-rgb: 20, 44, 42;  --s-line: #efe7a8; --s-pri: #eba3c4; --s-pri-fg: #142c2a; --s-hi: #ffc9e0; }
+[data-season="sommer"]      { --ui-rgb: 0, 52, 100;  --s-line: #f3ebc0; --s-pri: #3cc3dc; --s-pri-fg: #002a4a; --s-hi: #9debf8; }
+[data-season="herbst"]      { --ui-rgb: 40, 21, 25;  --s-line: #f6c7a8; --s-pri: #e0682e; --s-pri-fg: #1e0c0e; --s-hi: #ffbe8f; }
+[data-season="halloween"]   { --ui-rgb: 28, 9, 28;   --s-line: #f2bfae; --s-pri: #ff8f1f; --s-pri-fg: #1c091c; --s-hi: #ffbd6b; }
 [data-theme="seasons"] .top,
 [data-theme="seasons"] .paytable,
 [data-theme="seasons"] .stat,
@@ -541,14 +570,10 @@ button { font: inherit; letter-spacing: inherit; text-transform: inherit; touch-
   box-shadow: none;
   text-shadow: var(--outline);
 }
-[data-theme="seasons"] .btn.primary {
-  background: rgba(239, 125, 87, var(--pri-a));
-  color: #ffcd75;
-  border-color: #ffcd75;
-}
+[data-theme="seasons"] .btn.primary { background: var(--pri-bg); text-shadow: none; }
 [data-theme="seasons"] .stat.has-win { background: var(--win-bg); text-shadow: none; }
 [data-theme="seasons"] .paytable tr.win td { text-shadow: none; }
-[data-theme="seasons"] .btn:disabled { opacity: .55; }
+[data-theme="seasons"] .btn:disabled { opacity: .5; }
 [data-theme="seasons"] .top {
   align-items: center;
   padding: 0 6px;
